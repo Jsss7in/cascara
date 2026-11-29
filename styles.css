@@ -264,13 +264,18 @@ html.has-menu, html.has-menu body { overflow: hidden; }
 }
 .hero__beat, .hero__end { opacity: 0; visibility: hidden; }
 .hero__eyebrow { color: var(--terra-ink); }
-.hero__brand { margin-top: 18px; margin-left: -.03em; font: 600 clamp(4.5rem, 9.4vw, 9rem)/.92 var(--brand); letter-spacing: -.012em; color: var(--terra); }
+.hero__brand { margin-top: 18px; font: 600 clamp(4.5rem, 9.4vw, 9rem)/.92 var(--brand); letter-spacing: -.012em; color: var(--terra); }
 .hero__claim { margin-top: 20px; font: 400 clamp(1.5rem, 2.25vw, 2.125rem)/1.15 var(--accent); letter-spacing: 0; color: var(--ink); }
 .hero__lede { margin-top: 22px; max-width: 26em; font-size: clamp(1.0625rem, 1.2vw, 1.1875rem); line-height: 1.6; color: var(--ink-2); }
 .hero__find { display: inline-flex; align-items: center; gap: .4em; margin-top: 30px; padding: .32em .7em .3em .8em; border-radius: 999px; background: var(--terra-btn); color: var(--milk);
   font: 400 clamp(1.5rem, 2.4vw, 2.25rem)/1.1 var(--accent); transition: background-color .3s var(--ease), transform .3s var(--ease); }
 .hero__find svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--ease); }
 .hero__find:hover { background: var(--terra-deep); } .hero__find:hover svg { transform: translateX(4px); }
+/* every line starts with its ink on the same vertical: each font's side bearing (measured) is pulled back */
+.hero__brand, .hero__end-brand { position: relative; left: -.0235em; }
+.hero__claim { position: relative; left: -.029em; }
+.hero__lede { position: relative; left: -.045em; }
+.hero__end-text { position: relative; left: -.0044em; }
 .hero__actions { margin-top: 34px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; }
 .button--solid { background: var(--terra-btn); border-color: var(--terra-btn); color: var(--milk); }
 .button--solid:hover { background: var(--terra-deep); border-color: var(--terra-deep); }
@@ -288,7 +293,7 @@ html.has-menu, html.has-menu body { overflow: hidden; }
 .hero__beat { width: min(38vw, 560px); font: 500 clamp(2.25rem, 3.5vw, 3.6rem)/1.08 var(--brand); letter-spacing: -.006em; color: var(--ink); text-wrap: balance; }
 .hero__beat em { font-style: normal; color: var(--terra); }
 /* while the fruit lies open across the screen, its sentence stands above it, in the middle (on phones beneath it) */
-.hero__beat--apart { left: 50%; top: calc(var(--nav-h) + 26px); width: min(80vw, 1040px); text-align: center; transform: translate3d(-50%, calc((1 - var(--in, 1)) * 18px), 0); }
+.hero__beat--apart { font: 400 clamp(2rem, 3.4vw, 3.4rem)/1.12 var(--accent); letter-spacing: 0; left: 50%; top: calc(var(--nav-h) + 26px); width: min(80vw, 1040px); text-align: center; transform: translate3d(-50%, calc((1 - var(--in, 1)) * 18px), 0); }
 .hero__end-brand { font: 600 clamp(3.25rem, 5.6vw, 5.5rem)/.92 var(--brand); letter-spacing: -.012em; color: var(--terra); }
 .hero__end-text { margin-top: 24px; max-width: 25em; color: var(--ink-2); line-height: 1.6; text-wrap: balance; }
 
@@ -348,9 +353,10 @@ html.has-menu, html.has-menu body { overflow: hidden; }
   .hero__copy { text-align: left; }
   .hero__lede { margin-left: 0; margin-right: 0; text-wrap: pretty; }
   .hero__beat { font-size: clamp(2.2rem, 10.2vw, 3.2rem); }
-  .hero__beat--apart { left: var(--gutter); top: auto; bottom: 30px; width: auto; font-size: clamp(1.9rem, 8.4vw, 2.8rem); transform: translate3d(0, calc((1 - var(--in, 1)) * 14px), 0); }
+  .hero__beat--apart { left: var(--gutter); top: auto; bottom: 30px; width: auto; font-size: clamp(1.6rem, 7vw, 2.4rem); transform: translate3d(0, calc((1 - var(--in, 1)) * 14px), 0); }
   .hero__end-brand { font-size: clamp(3rem, 14vw, 4.6rem); }
-  .hero__end-text { margin: 14px auto 0; text-wrap: balance; }
+  .hero__end { text-align: left; }
+  .hero__end-text { margin: 14px 0 0; text-wrap: pretty; }
   /* on phones the fruit opens on a diagonal: every name sits to the left of its layer, on a soft backing */
   .hero__part::after, .hero__part--up::after, .hero__part--down::after { top: 0; bottom: auto; left: auto; right: 9px; width: 26px; height: 1px; }
   .hero__part b, .hero__part--up b, .hero__part--down b { top: 0; bottom: auto; left: auto; right: 40px; transform: translateY(-50%); font-size: .6875rem; letter-spacing: .16em; padding: 5px 8px 4px; border-radius: 999px; background: rgba(242, 240, 230, .9); }
@@ -903,9 +909,11 @@ html.has-cart, html.has-cart body { overflow: hidden; }
 .footer__social > span { font-weight: 400; }
 /* the page ends in terracotta, reached by a soft fall from the paper */
 .footer {
-  --fade: 200px; color: var(--milk); padding: var(--fade) var(--gutter) 32px;
-  background: linear-gradient(var(--paper), var(--terra) var(--fade));
+  --fade: 34px; position: relative; color: var(--milk); padding: calc(var(--section) * .45) var(--gutter) 32px;
+  background: var(--terra);
 }
+/* the paper drips into the terracotta in the same wavy line as into the espresso of the bar menu */
+.footer__drip { position: absolute; left: 0; top: -1px; width: 100%; height: clamp(22px, 2.6vw, 34px); fill: var(--paper); pointer-events: none; }
 .footer--slim { --fade: 0px; padding-top: 8px; background: var(--terra); }
 .footer__top {
   max-width: var(--max); margin: 0 auto;
@@ -959,7 +967,6 @@ html:has(.is-legal) { background: var(--paper); }
 
 @media (max-width: 900px) {
   :root { --nav-h: 64px; }
-  .footer { --fade: 120px; }
   .nav__links { display: none; }
   .nav__inner { grid-template-columns: auto 1fr auto; }
   .nav__mark { grid-column: 1; justify-self: start; padding-left: 0; }

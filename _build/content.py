@@ -677,6 +677,7 @@ def menu_button():
 def footer(base=''):
     links = ''.join(f'<li><a href="{base}#{k}">{t}</a></li>' for k, t, _ in CHAPTERS)
     return f'''  <footer class="footer" data-tone="terra" data-fade="top">
+    <svg class="footer__drip" viewBox="0 0 1007 {DRIP_TOP[1]}" preserveAspectRatio="none" aria-hidden="true"><path d="{DRIP_TOP[0]}"/></svg>
     <div class="footer__top">
       <a class="footer__brand" href="{base}#top" aria-label="Zum Seitenanfang">
         <svg viewBox="{LOGO_VB}" aria-hidden="true"><use href="#lg-fill"/></svg>
