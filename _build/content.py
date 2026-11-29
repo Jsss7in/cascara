@@ -372,8 +372,7 @@ def shop():
         for k, v in PRODUCT_FACTS)
     return (
         '    <!-- The two kinds, two sizes, with their prices -->\n'
-        '    <section class="shop" data-tone="night" data-fade="top" id="shop" aria-labelledby="shop-title">\n'
-        '      <!--drip-->\n'
+        '    <section class="shop" data-tone="night" id="shop" aria-labelledby="shop-title">\n'
         '      <div class="shop__inner shop__top">\n'
         '        <header class="shop__head">\n'
         '          <p class="eyebrow" data-reveal>Sorten</p>\n'
@@ -598,8 +597,6 @@ V['RUECKGABE'] = rueckgabe()
 
 # the bar menu now lies between brown sections: no drips (the page turns brown once, at the shop's head)
 V['DRINKS'] = V['DRINKS'].replace('      <!--drips-->\n', '')
-V['SHOP'] = V['SHOP'].replace('<!--drip-->',
-    f'<svg class="shop__drip" viewBox="0 0 1007 {DRIP_TOP[1]}" preserveAspectRatio="none" aria-hidden="true"><path d="{DRIP_TOP[0]}"/></svg>')
 
 CHAPTERS = [
  ('shop', 'Sorten', 'Zwei Sorten, zwei Grössen'),

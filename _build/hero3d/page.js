@@ -40,17 +40,17 @@ import { createDiorama } from './photobg.js';
   const beats = [...hero.querySelectorAll('[data-beat]')].map((el) => ({ el, win: el.dataset.beat.split(',').map(Number) }));
 
   // The colour the stage shows, for the bar over it and for Safari above it (main.js reads hero.edge).
-  const paper = [242, 240, 230];
+  // The opening is paper only while the photograph shows; as it fades the stage (and the page after it) is brown.
+  const paper = [242, 240, 230], night = [84, 53, 32];
   hero.edge = { top: paper, floor: paper, fadeFrom: Infinity, fadeH: 0 };
-  // on phones, while the photograph shows, the band above it (under the clock and the bar) and below it take the
-  // colour of its sky, so the bar seems to float over the picture; as it fades they turn back into the paper
-  const sky = [242, 240, 230], tall = matchMedia('(max-aspect-ratio: 4/5)');
+  // the colour at the top and foot of the stage: the paper while the photograph shows (o = 1), the brown once it has
+  // faded (o = 0); the bar and Safari's strip follow it (main.js reads hero.edge)
+  const tall = matchMedia('(max-aspect-ratio: 4/5)');
   let skyShown = -1;
   function skyTone(o) {
-    const k = tall.matches ? o : 0;
-    if (k === skyShown) return;
-    skyShown = k;
-    const c = paper.map((v, i) => Math.round(v + (sky[i] - v) * k));
+    if (o === skyShown) return;
+    skyShown = o;
+    const c = night.map((v, i) => Math.round(v + (paper[i] - v) * o));
     hero.style.setProperty('--top', c.join(', '));
     hero.edge.top = c; hero.edge.floor = c;
     hero.dispatchEvent(new Event('tone'));
@@ -105,7 +105,7 @@ import { createDiorama } from './photobg.js';
       addEventListener('pointermove', (e) => dio.lean(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1), { passive: true });
     }
   }
-  three.background = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim() || '#F2F0E6';
+  three.background = getComputedStyle(document.documentElement).getPropertyValue('--night').trim() || '#543520';
   if (/[?&]debug\b/.test(location.search)) window.__hero = three;   // test shots jump straight to a moment
   // ?debug&at=0.765: the page opens at that moment of the story (for checking a frame on a phone)
   const at = /[?&]debug\b/.test(location.search) ? parseFloat(new URLSearchParams(location.search).get('at')) : NaN;

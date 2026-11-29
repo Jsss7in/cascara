@@ -254,7 +254,8 @@ html.has-menu, html.has-menu body { overflow: hidden; }
 /* One long pinned stage: the canvas (hero3d.js) tells the story of the fruit while the words come and go
    beside it. The scene is painted in the paper colour, so the stage and the page are one surface. */
 .hero { position: relative; height: 430svh; background: rgb(var(--top)); }
-.hero__stage { position: sticky; top: 0; height: 100svh; min-height: 520px; overflow: hidden; background: var(--paper); }
+.hero__stage { position: sticky; top: 0; height: 100svh; min-height: 520px; overflow: hidden; background: var(--night); }   /* brown: the photograph lies over it and fades away */
+.hero.is-flat .hero__stage { background: var(--paper); }   /* without WebGL the opening is a still on paper */
 .hero__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.6s var(--ease) .1s; }
 .hero.is-ready .hero__canvas { opacity: 1; }
 .hero.is-flat .hero__canvas, .hero__foot { display: none; }
@@ -1502,9 +1503,6 @@ a.rueck__pin { cursor: pointer; }
   --terra: #B5602F; --terra-ink: #9A4F26; --badge-bg: var(--terra-btn); --badge-ink: var(--milk);
   color: var(--ink);
 }
-/* the paper of the opening drips into the brown, as the label's head does */
-.shop { --fade: 30px; }
-.shop__drip { position: absolute; z-index: 2; left: 0; top: -1px; width: 100%; height: clamp(22px, 2.6vw, 34px); fill: var(--paper); pointer-events: none; }
 /* the foot: one shade deeper, the brown dripping into it in the same line */
 .footer[data-tone="deep"] { background: var(--night-deep); }
 .footer[data-tone="deep"] .footer__drip { fill: var(--night); }
@@ -1524,3 +1522,19 @@ a.rueck__pin { cursor: pointer; }
 /* a stand that is over: dimmed, but its words keep 4.5:1 on the brown */
 [data-tone="night"] .stand:is(.is-past, .is-cancelled) > :not(.stand__badge) { opacity: .84; }
 [data-tone="night"] .stand:is(.is-past, .is-cancelled) :is(.stand__when, .stand__place) { color: var(--cream); }
+
+/* The story of the fruit (everything after the photograph) stands on the brown too: cream type, no orange. The first
+   screen (.hero__copy, the cherry's name, the cue) stays as it is over the photograph. */
+.hero__dio.dio--photo::after { opacity: var(--dio-o, 1); }
+.hero__beat, .hero__end, .hero__part {
+  --ink: var(--cream); --ink-2: rgba(242, 240, 230, .84); --ink-3: rgba(242, 240, 230, .78);
+  --line: rgba(242, 240, 230, .26); --terra: var(--cream); --terra-ink: var(--cream);
+  color: var(--cream);
+}
+.hero__part::before { box-shadow: 0 0 0 3px rgba(84, 53, 32, .75); }
+.hero__find { background: var(--cream); color: var(--night); }
+.hero__find:hover { background: #E4DFCE; }
+@media (max-width: 900px) {
+  .hero__part b, .hero__part--up b, .hero__part--down b { background: rgba(84, 53, 32, .86); }
+}
+

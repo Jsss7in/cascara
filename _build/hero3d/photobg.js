@@ -41,7 +41,8 @@ export function createDiorama(root) {
     const s = 1.04 + e * .1, x = -px * 14, y = -py * 9 + e * H * .04;
     const next = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
     if (next !== tf) { tf = next; pic.style.transform = next; }
-    if (opacity !== last) { last = opacity; pic.style.opacity = opacity.toFixed(3); }
+    // the wash and the foot's fade over the photograph (styles.css ::after) go with it, now that brown lies beneath
+    if (opacity !== last) { last = opacity; pic.style.opacity = opacity.toFixed(3); root.style.setProperty('--dio-o', opacity.toFixed(3)); }
     branch.update(go, opacity, t, W, H, narrow, away);
     const isGone = away && opacity <= 0;
     if (isGone !== gone) {
