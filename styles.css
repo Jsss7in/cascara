@@ -163,6 +163,7 @@ html:not(.is-loaded) *, html:not(.is-loaded) *::before, html:not(.is-loaded) *::
   align-items: center;
 }
 .nav__links { display: flex; gap: clamp(20px, 2.6vw, 40px); font: 400 1.25rem/1 var(--label); letter-spacing: .08em; text-transform: uppercase; }
+@media (min-width: 901px) and (max-width: 1100px) { .nav__links { gap: 14px; font-size: 1.125rem; } }   /* six links beside the logo: a little tighter just above the phone breakpoint */
 .nav__links a { opacity: .86; transition: opacity .3s; }
 .nav__links a:hover { opacity: 1; }
 .nav__join { display: inline-flex; align-items: center; gap: 8px; }
@@ -182,14 +183,6 @@ html:not(.is-loaded) *, html:not(.is-loaded) *::before, html:not(.is-loaded) *::
 }
 .is-loaded .mark__ink { stroke-dashoffset: 0; }
 .nav__end { justify-self: end; display: flex; align-items: center; gap: 8px; }
-.nav__cta {
-  display: inline-flex; align-items: center; min-height: 40px; padding: 0 22px;
-  border-radius: 999px; background: var(--terra-btn); color: var(--milk);
-  font: 400 1.25rem/1 var(--label); letter-spacing: .08em; text-transform: uppercase;
-  box-shadow: inset 0 1px 0 rgba(255, 247, 238, .22), 0 8px 18px -12px rgba(154, 79, 38, .8);
-  transition: background-color .3s var(--ease), transform .3s var(--ease), box-shadow .3s var(--ease);
-}
-.nav__cta:hover { background: var(--terra-deep); transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255, 247, 238, .22), 0 12px 22px -12px rgba(154, 79, 38, .9); }
 .nav__menu { display: none; }
 
 
@@ -271,9 +264,13 @@ html.has-menu, html.has-menu body { overflow: hidden; }
 }
 .hero__beat, .hero__end { opacity: 0; visibility: hidden; }
 .hero__eyebrow { color: var(--terra-ink); }
-.hero__brand { margin-top: 18px; font: 600 clamp(4.5rem, 9.4vw, 9rem)/.92 var(--brand); letter-spacing: -.012em; color: var(--terra); }
+.hero__brand { margin-top: 18px; margin-left: -.03em; font: 600 clamp(4.5rem, 9.4vw, 9rem)/.92 var(--brand); letter-spacing: -.012em; color: var(--terra); }
 .hero__claim { margin-top: 20px; font: 400 clamp(1.5rem, 2.25vw, 2.125rem)/1.15 var(--accent); letter-spacing: 0; color: var(--ink); }
 .hero__lede { margin-top: 22px; max-width: 26em; font-size: clamp(1.0625rem, 1.2vw, 1.1875rem); line-height: 1.6; color: var(--ink-2); }
+.hero__find { display: inline-flex; align-items: center; gap: .4em; margin-top: 30px; padding: .32em .7em .3em .8em; border-radius: 999px; background: var(--terra-btn); color: var(--milk);
+  font: 400 clamp(1.5rem, 2.4vw, 2.25rem)/1.1 var(--accent); transition: background-color .3s var(--ease), transform .3s var(--ease); }
+.hero__find svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--ease); }
+.hero__find:hover { background: var(--terra-deep); } .hero__find:hover svg { transform: translateX(4px); }
 .hero__actions { margin-top: 34px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; }
 .button--solid { background: var(--terra-btn); border-color: var(--terra-btn); color: var(--milk); }
 .button--solid:hover { background: var(--terra-deep); border-color: var(--terra-deep); }
@@ -345,8 +342,11 @@ html.has-menu, html.has-menu body { overflow: hidden; }
   /* the opening words stand at the top, in the evening sky; the cherry and its land fill the screen below them */
   .hero__copy { top: calc(var(--nav-h) + 6px); bottom: auto; }
   .hero__brand { margin-top: 12px; font-size: clamp(3.6rem, 18vw, 6rem); }
-  .hero__lede { margin: 16px auto 0; font-size: 1rem; text-wrap: balance; }
+  .hero__lede { margin: 16px 0 0; font-size: 1rem; }
   .hero__actions { justify-content: center; margin-top: 22px; }
+  /* the opening words stand flush left, in line with the big name */
+  .hero__copy { text-align: left; }
+  .hero__lede { margin-left: 0; margin-right: 0; text-wrap: pretty; }
   .hero__beat { font-size: clamp(2.2rem, 10.2vw, 3.2rem); }
   .hero__beat--apart { left: var(--gutter); top: auto; bottom: 30px; width: auto; font-size: clamp(1.9rem, 8.4vw, 2.8rem); transform: translate3d(0, calc((1 - var(--in, 1)) * 14px), 0); }
   .hero__end-brand { font-size: clamp(3rem, 14vw, 4.6rem); }
@@ -573,7 +573,22 @@ html.has-menu, html.has-menu body { overflow: hidden; }
   .stand, .stand:nth-child(n+3) { flex: 0 0 min(80vw, 340px); scroll-snap-align: start; padding-top: 28px; border-top: 1px solid var(--line); }
   .stand::before, .stand + .stand::before { content: none; }
   .stand__badge { top: 28px; }
+  .stands__more { display: none; }
 }
+/* wide screens: the next two stands stand large side by side; the two earlier ones lie to their right, a third of the
+   first of them showing, and are reached by scrolling or by the arrows */
+@media (min-width: 901px) {
+  .stands:not(.rueck) .stands__list { display: flex; gap: var(--gap); overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; padding-bottom: 6px; }
+  .stands:not(.rueck) .stands__list::-webkit-scrollbar { display: none; }
+  .stands:not(.rueck) .stand, .stands:not(.rueck) .stand:nth-child(n+3) { flex: 0 0 calc((100% - 2 * var(--gap)) / 2.3); scroll-snap-align: start; border-top: 0; }
+  .stands:not(.rueck) .stand:nth-child(odd)::before, .stands:not(.rueck) .stand:nth-child(n+3)::before { content: ""; top: 0; }
+  .stands:not(.rueck) .stand:first-child::before { content: none; }
+  .stands__more { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+}
+.stands__arrow { display: inline-grid; place-items: center; width: 48px; height: 48px; padding: 0; border-radius: 50%; border: 1px solid var(--ink-3); background: none; color: var(--ink); cursor: pointer; transition: background-color .3s var(--ease), color .3s var(--ease), opacity .3s; }
+.stands__arrow svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.stands__arrow:hover:not(:disabled) { background: var(--ink); color: var(--milk); }
+.stands__arrow:disabled { opacity: .3; cursor: default; }
 
 /* ---------- shop: right after the opening, on the paper; each kind on its own warm stage ---------- */
 
@@ -588,8 +603,7 @@ html.has-menu, html.has-menu body { overflow: hidden; }
 .shop__intro { grid-column: 8 / span 5; color: var(--ink-2); }
 /* The shop stands in the plantation. The picture (_build/shopscene) goes from edge to edge; its sky runs on upwards
    behind the title, the sun's glow with it, and fades into the paper; its soil runs on beneath it, behind the cards,
-   and fades into the paper again before the next section. Over it the clouds drift, the farmer walks her row and a
-   second worker his, now and then a few birds fly in (all paused while it is off screen), and on the table stand
+   and fades into the paper again before the next section. Over it the clouds drift, now and then a few birds fly in (all paused while it is off screen), and on the table stand
    both kinds, each in the size chosen in its card, between what goes into them (painted into the picture). */
 .shop__stage { --soil: #543520; position: relative; max-width: 2200px; margin: clamp(18px, 3vw, 44px) auto 0; aspect-ratio: 1360 / 650;
   background: linear-gradient(to bottom, transparent 60%, var(--soil) 60%); }
@@ -604,15 +618,6 @@ html.has-menu, html.has-menu body { overflow: hidden; }
 .shop__cloud { position: absolute; display: block; animation: shop-drift var(--dur, 48s) ease-in-out infinite alternate; will-change: transform; }
 .shop__cloud svg { display: block; width: 100%; height: auto; overflow: visible; }
 @keyframes shop-drift { to { transform: translate3d(var(--drift, 14%), 0, 0); } }
-.shop__farmer { position: absolute; display: block; animation: shop-walk 38s linear infinite; will-change: transform; }
-.shop__farmer svg { display: block; width: 100%; height: auto; overflow: visible; }
-@keyframes shop-walk { 0% { transform: translate3d(0, 0, 0) scaleX(1); } 49.99% { transform: translate3d(var(--walk), 0, 0) scaleX(1); }
-  50% { transform: translate3d(var(--walk), 0, 0) scaleX(-1); } 100% { transform: translate3d(0, 0, 0) scaleX(-1); } }
-/* the man on the left: his own loop (--dur) and a longer stride with the sack, so the two never step together */
-.shop__farmer--man { animation-duration: var(--dur, 30s); animation-delay: var(--delay, 0s); }
-.shop__farmer--man .dio__farmer-body { animation-duration: .62s; }
-.shop__farmer--man :is(.dio__leg, .dio__arm) { animation-duration: 1.24s; animation-delay: -.5s; }
-.shop__farmer--man :is(.dio__leg--b, .dio__arm--f) { animation-delay: -1.74s; }
 /* Now and then a small flock: one from beside the title glides down into the picture's sky towards the farm, the
    other rises from beside the cards towards the sun; both grow smaller as they fly off into the picture, then rest
    unseen for most of the loop. Each flock is two boxes, one carrying it down or up and away (ease-out), the other
@@ -959,7 +964,6 @@ html:has(.is-legal) { background: var(--paper); }
   .nav__inner { grid-template-columns: auto 1fr auto; }
   .nav__mark { grid-column: 1; justify-self: start; padding-left: 0; }
   .nav__end { grid-column: 3; gap: 6px; }
-  .nav__cta { min-height: 44px; padding: 0 20px; }
   .nav__menu {
     display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 6px 0 14px;
     border: 0; border-radius: 999px; background: none; color: inherit; cursor: pointer;
@@ -1367,7 +1371,6 @@ html:has(.is-legal) { background: var(--paper); }
 @media (max-width: 430px) {
   .lang--bar { margin-left: 8px; }
   .lang--bar a { min-width: 31px; padding: 0 4px; letter-spacing: .06em; }
-  .nav__cta { padding: 0 15px; }
 }
 @media (max-width: 360px) {
   .lang--bar { margin-left: 6px; }
@@ -1380,22 +1383,10 @@ html:has(.is-legal) { background: var(--paper); }
 .dio__photo { position: absolute; inset: -3%; display: block; will-change: transform, opacity; transform-origin: 70% 60%; }
 .dio__photo picture { display: block; width: 100%; height: 100%; }
 .dio__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 55%; display: block; }
-/* the pickers' patch of the film over the photograph, its edges feathered so no seam shows */
-.dio__pickers { position: absolute; display: block; object-fit: fill; pointer-events: none; opacity: 0; transition: opacity 1s var(--ease);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(transparent, #000 12%, #000 88%, transparent);
-  -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(transparent, #000 12%, #000 88%, transparent);
-  mask-composite: intersect; }
-.dio__pickers.is-on { opacity: 1; }
-.dio__pickers[hidden] { display: none; }
-/* phones: the picture a little larger and lower, so the pickers on the path stand clear below the branch */
-/* phones: the tall photograph (only without the film) cut to the screen; with the film the wide picture, 760 px tall at the
-   foot of the screen (sharp enough at that size), its top fading into the sky, the pickers in the middle of the width */
+/* phones: the tall photograph, cut to the screen */
 @media (max-aspect-ratio: 4/5) {
-  .dio__photo.is-still { inset: -3% -3% -22%; }
-  .dio__photo.is-still img { object-position: 50% 70%; }
-  .dio__photo:not(.is-still) { inset: auto -3% -84px -3%; height: 760px; transform-origin: 55% 80%;
-    -webkit-mask-image: linear-gradient(transparent, #000 30%); mask-image: linear-gradient(transparent, #000 30%); }
-  .dio__photo:not(.is-still) img { object-position: 56% 50%; }
+  .dio__photo { inset: -3% -3% -22%; }
+  .dio__photo img { object-position: 50% 70%; }
 }
 /* the wash, and at the foot a fade into the paper that stays as it is while the photograph fades (it does not move
    or fade with it, so the lower edge looks the same all through the first scroll) */
@@ -1417,6 +1408,9 @@ html:has(.is-legal) { background: var(--paper); }
 /* The bottle return (Rückgabe), drawn like the stands: three steps, then the map of Freiburg and the towns around it.
    While the places are still to come, the map shows where they will roughly be (dashed pins) under «Coming soon». */
 .rueck .stands__inner { padding-top: 0; }
+/* less air between the return and the team (was the full section height plus 70 % of it) */
+.stands.rueck { padding-bottom: calc(var(--section) * .3); }
+.rueck + .team .team__inner, .team__inner { padding-top: calc(var(--section) * .38); }
 .rueck__steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .rueck__step .stand__date { font-size: clamp(1.75rem, 2.3vw, 2.375rem); }
 .rueck__step .stand__place { max-width: 24em; margin-bottom: 0; }

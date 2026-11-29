@@ -36,7 +36,7 @@ V = {
                'Schuljahres ein eigenes Miniunternehmen.',
  'PROJECT_P2': 'Unser Beitrag ist ein Produkt aus dem, was bei der Kaffee-Ernte übrig bleibt.',
  'PROJECT_FACTS': facts([
-     ('Schule', 'Collège Saint-Michel, Freiburg<br><span class="muted">gegründet 1582</span>'),
+     ('Schule', 'Collège Saint-Michel, Freiburg'),
      ('Programm', 'YES Company Programme'),
      ('Schuljahr', '2026/27'),
  ]),
@@ -135,9 +135,9 @@ STANDS = [
       place='Altstadt', town='Estavayer-le-Lac', icon='estavayer', map='estavayer', at=(46.84918, 6.84732),
       view=(46.8503, 6.8430), cancelled=True),   # cancelled (2026-11-19): grey, «Abgesagt», no route, no calendar entry   # framed towards the lake, so Estavayer-le-Lac shows its lake
  dict(date='2026-12-05', weekday='Samstag', day='5', month='Dezember', title='Saint-Nicolas-Markt',
-      place='Collège Saint-Michel', town='Freiburg', icon='fribourg', map='stmichel', at=(46.8067246, 7.1579802)),
+      place='Collège Saint-Michel', town='Freiburg', time='10:00', end='17:00', icon='fribourg', map='stmichel', at=(46.8067246, 7.1579802)),
  dict(date='2026-12-19', weekday='Samstag', day='19', month='Dezember', title='Weihnachtsmarkt',
-      place='Altstadt', town='Avenches', icon='avenches', map='avenches', at=(46.8794048, 7.0396615)),
+      place='Altstadt', town='Avenches', time='10:00', end='21:00', icon='avenches', map='avenches', at=(46.8794048, 7.0396615)),
 ]
 
 def route(lat, lon):
@@ -146,9 +146,11 @@ def route(lat, lon):
 
 def stands():
     items = []
-    for n, s in enumerate(STANDS):
+    # the two coming stands first and large; the two earlier ones (the opening party, the cancelled market) lie to the right of them
+    order = sorted(STANDS, key=lambda s: (s['date'] < '2026-12-01', s['date']))   # fixed order (Justin): December first
+    for n, s in enumerate(order):
         icon = SKYLINES[s['icon']].replace('<path ', '<path pathLength="1" ')
-        when = s['weekday'] + (f' · {s["time"]}' if s.get('time') else '')
+        when = s['weekday'] + (f' · {s["time"]}' + (f'–{s["end"]}' if s.get('end') else '') if s.get('time') else '')
         stamp = s['date'] + (f'T{s["time"]}' if s.get('time') else '')
         link = route(*s['at'])
         off = s.get('cancelled')
@@ -178,7 +180,11 @@ def stands():
         '          <h2 class="display" id="staende-title" data-reveal style="--d:1">Hier findest<br>du <em>uns.</em></h2>\n'
         '          <p class="stands__intro" data-reveal style="--d:2">Vier Daten, vier Orte. An diesen Tagen sind wir mit unserem Stand vor Ort: Komm vorbei und lern uns kennen.</p>\n'
         '        </header>\n'
-        '        <ol class="stands__list">\n' + '\n'.join(items) + '\n        </ol>\n'
+        '        <ol class="stands__list" data-stands-track>\n' + '\n'.join(items) + '\n        </ol>\n'
+        '        <div class="stands__more" aria-hidden="false">\n'
+        '          <button type="button" class="stands__arrow" data-stands-dir="-1" aria-label="Nach links" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>\n'
+        '          <button type="button" class="stands__arrow" data-stands-dir="1" aria-label="Nach rechts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>\n'
+        '        </div>\n'
         '        <p class="stands__credit">Karten: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende</p>\n'
         '      </div>\n'
         '    </section>')
@@ -191,6 +197,7 @@ def ics(s):
         start = f'DTSTART;TZID=Europe/Zurich:{d}T{s["time"].replace(":", "")}00'
     else:
         start = f'DTSTART;VALUE=DATE:{d}'
+    end = f'DTEND;TZID=Europe/Zurich:{d}T{s["end"].replace(":", "")}00' if s.get('end') else None
     esc = lambda t: t.replace('\\', '\\\\').replace(';', '\\;').replace(',', '\\,')
     zone = ['BEGIN:VTIMEZONE', 'TZID:Europe/Zurich',
             'BEGIN:DAYLIGHT', 'TZOFFSETFROM:+0100', 'TZOFFSETTO:+0200', 'TZNAME:CEST', 'DTSTART:19700329T020000',
@@ -198,7 +205,7 @@ def ics(s):
             'BEGIN:STANDARD', 'TZOFFSETFROM:+0200', 'TZOFFSETTO:+0100', 'TZNAME:CET', 'DTSTART:19701025T030000',
             'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU', 'END:STANDARD', 'END:VTIMEZONE'] if s.get('time') else []
     lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Cascarup//Staende//DE', 'CALSCALE:GREGORIAN', *zone, 'BEGIN:VEVENT',
-             f'UID:{d}-{s["map"]}@cascarup.ch', 'DTSTAMP:20261009T000000Z', start,
+             f'UID:{d}-{s["map"]}@cascarup.ch', 'DTSTAMP:20261009T000000Z', start, *([end] if end else []),
              f'SUMMARY:{esc("Cascarup: " + s["title"])}', f'LOCATION:{esc(s["place"] + ", " + s["town"])}',
              f'GEO:{s["at"][0]};{s["at"][1]}', 'URL:https://cascarup.ch/#staende', 'END:VEVENT', 'END:VCALENDAR']
     return '\r\n'.join(lines) + '\r\n'
@@ -274,7 +281,7 @@ chf = lambda x: f'{x:.2f}'
 
 def shop_overlay(size, cls):
     """What moves over the shop's picture (rendered by _build/shopscene, overlay-<w>.json): its clouds drifting and
-    the farmer walking along her row, placed in shares of the picture so they sit where they were drawn."""
+    (the farmers that once walked here are gone), placed in shares of the picture so they sit where they were drawn."""
     import pathlib
     o = json.loads((pathlib.Path(__file__).parent / 'shopscene' / f'overlay-{size}.json').read_text())
     W, H = o['W'], o['H']
@@ -283,17 +290,6 @@ def shop_overlay(size, cls):
     for i, c in enumerate(o['clouds']):
         out.append(f'            <span class="shop__cloud" style="left:{pc(c["x"], W)};top:{pc(c["y"], H)};width:{pc(c["w"], W)};'
                    f'--dur:{44 + i * 9}s;--drift:{c["dir"] * (14 + i * 4)}%">{c["svg"]}</span>')
-    f = o['farmer']
-    out.append(f'            <span class="shop__farmer" style="left:{pc(f["from"], W)};top:{pc(f["y"], H)};width:{pc(f["w"], W)};--walk:{100 * (f["to"] - f["from"]) / f["w"]:.1f}%">'
-               f'<svg viewBox="0 0 {f["w"]:.1f} {f["h"]:.1f}"><g class="dio__farmer-body">{f["svg"]}</g></svg></span>')
-    # the man on the left stands at the near end of his stretch (where he stays without motion) and walks off to the
-    # left from there (his drawing faces left); his loop takes as long as his stretch asks at an easy pace, so the two
-    # never step together, and the page meets him on his way back, coming towards the farm
-    m = o['man']
-    walk, dur = m['from'] - m['to'], 2 * abs(m['from'] - m['to']) / (.075 * m['h'])
-    out.append(f'            <span class="shop__farmer shop__farmer--man" style="left:{pc(m["to"], W)};top:{pc(m["y"], H)};width:{pc(m["w"], W)};'
-               f'--walk:{100 * walk / m["w"]:.1f}%;--dur:{dur:.1f}s;--delay:{-.9 * dur:.1f}s">'
-               f'<svg viewBox="0 0 {m["w"]:.1f} {m["h"]:.1f}"><g class="dio__farmer-body">{m["svg"]}</g></svg></span>')
     out += shop_flocks(o)
     out.append('          </div>')
     return '\n'.join(out), (H - o['base']) / H
@@ -339,7 +335,7 @@ def shop_flocks(o):
 
 def shop():
     # The shop stands in the plantation: the evening sky runs on over its title, the picture goes from edge to edge –
-    # our table on the coffee field, clouds drifting, the farmer and a second worker walking their rows, now and then
+    # our table on the coffee field, clouds drifting, now and then
     # a few birds – and on the table both kinds side by side, the Original on the left beside a little heap of cascara,
     # Cozy Spice on the right beside cinnamon and star anise, each in the size chosen in its card. The soil runs on
     # beneath the picture, behind the two cards, and fades into the paper.
@@ -510,14 +506,13 @@ RETURN_MAP = dict(center=(46.7970, 7.1480), metres=12000,
 # where the pins will roughly sit while the places are still to come (shares of the map)
 RETURN_GHOSTS = [(46.7965, 7.1565), (46.7945, 7.1290), (46.7810, 7.1680), (46.8150, 7.1450)]
 RETURN_ICONS = [
- # rinse: the bottle under a tap, a drop falling
- '<path d="M27 24h10v6l4 6v20a3 3 0 0 1-3 3H26a3 3 0 0 1-3-3V36l4-6z"/><path d="M27 20h10v4H27z"/>'
- '<path d="M23 44h18"/><path d="M44 8h10v6"/><path d="M38 8h6"/><path d="M54 18c0 2-1.5 3.5-3 3.5s-3-1.5-3-3.5 3-6 3-6 3 4 3 6z"/>',
- # drop it off: a place on the map, the bottle in it
- '<path d="M32 58S13 40 13 26a19 19 0 0 1 38 0c0 14-19 32-19 32z"/><path d="M29.5 16h5v4.5l2.5 3.5v9.5a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2V24l2.5-3.5z"/><path d="M24 29h16"/>',
- # used again: the bottle, clean and ready, with a little shine and the arrow round it once more
- '<path d="M27 22h10v6l4 6v22a3 3 0 0 1-3 3H26a3 3 0 0 1-3-3V34l4-6z"/><path d="M27 18h10v4H27z"/>'
- '<path d="M23 42h18"/><path d="M48 12v8m-4-4h8"/><path d="M52 28v4m-2-2h4"/><path d="M12 30a22 22 0 0 0 6 22"/><path d="M18 52l-6-1m6 1 1-6"/>',
+ # rinse: a tap with the drops falling from it (plain symbols everyone knows, drawn here, no licence involved)
+ '<path d="M8 16h28a12 12 0 0 1 12 12v6h-8v-6a4 4 0 0 0-4-4H8z"/><path d="M22 16v-6"/><path d="M15 10h14"/>'
+ '<path d="M44 40c2.2 3 3.2 4.8 3.2 6.4a3.2 3.2 0 0 1-6.4 0c0-1.6 1-3.4 3.2-6.4z"/><path d="M44 54.5c1.2 1.6 1.8 2.6 1.8 3.5a1.8 1.8 0 0 1-3.6 0c0-.9.6-1.9 1.8-3.5z"/>',
+ # drop it off: the map pin
+ '<path d="M32 59S12 40 12 25a20 20 0 0 1 40 0c0 15-20 34-20 34z"/><path d="M32 18.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z"/>',
+ # used again: the two arrows of the recycling loop
+ '<path d="M14.5 28a18 18 0 0 1 31-8"/><path d="M36 19.5l9.5.5.5-10"/><path d="M49.5 36a18 18 0 0 1-31 8"/><path d="M28 44.5l-9.5-.5-.5 10"/>',
 ]
 RETURN_STEPS = [
  ('1', 'Ausspülen', 'Zu Hause', 'Leer trinken, kurz mit Wasser ausspülen und den Deckel wieder drauf.'),
@@ -615,7 +610,7 @@ CHAPTERS = [
 
 
 def nav(base=''):
-    links = ''.join(f'<li><a href="{base}#{k}">{t}</a></li>' for k, t, _ in CHAPTERS[1:])
+    links = ''.join(f'<li><a href="{base}#{k}">{t}</a></li>' for k, t, _ in CHAPTERS)
     here = ' aria-current="page"' if base else ''
     return f'''  <header class="nav" data-nav>
     <nav class="nav__inner" aria-label="Hauptnavigation">
@@ -631,7 +626,6 @@ def nav(base=''):
       <!--LANGS-->
       <div class="nav__end">
         <!--LANGS-END-->
-        <a class="nav__cta" href="{base}#shop">Sorten</a>
         <button class="nav__menu" type="button" data-menu-open aria-haspopup="dialog" aria-controls="menu"><span>Menü</span><i aria-hidden="true"></i></button>
       </div>
     </nav>

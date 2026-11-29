@@ -196,6 +196,23 @@
     }
   }
 
+  // Stands: the arrows (wide screens) move the strip by one card; they rest at either end.
+  const track = document.querySelector('[data-stands-track]');
+  if (track) {
+    const arrows = [...document.querySelectorAll('[data-stands-dir]')];
+    const sync = () => {
+      const max = track.scrollWidth - track.clientWidth - 2;
+      for (const a of arrows) a.disabled = +a.dataset.standsDir < 0 ? track.scrollLeft <= 2 : track.scrollLeft >= max;
+    };
+    for (const a of arrows) a.addEventListener('click', () => {
+      const card = track.querySelector('.stand');
+      track.scrollBy({ left: +a.dataset.standsDir * (card.offsetWidth + parseFloat(getComputedStyle(track).columnGap || 0)), behavior: 'smooth' });
+    });
+    track.addEventListener('scroll', sync, { passive: true });
+    addEventListener('resize', sync);
+    sync();
+  }
+
   // The menu on phones: a sheet with the page's chapters. A chosen chapter is reached once the sheet has closed
   // (while it is open the page beneath cannot scroll).
   const menuSheet = document.querySelector('[data-menu]');
