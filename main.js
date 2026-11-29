@@ -11,11 +11,11 @@
   // under it, the veil splits at exactly that line, so the edge simply slides under the bar instead of the
   // bar changing colour. Safari's status bar takes the colour of the veil's top. In the hero, hero.js
   // reports its colours (hero.edge): the top colour, dissolving into the floor colour at the bottom.
-  const RGB = { terra: [181, 96, 47], paper: [242, 240, 230], night: [84, 53, 32], photo: [28, 19, 13] };
+  const RGB = { terra: [181, 96, 47], paper: [242, 240, 230], night: [84, 53, 32], deep: [70, 42, 26], photo: [28, 19, 13] };   // deep: the foot of the page, a shade below the night
   const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
   // the fade into the night passes a warm middle (as its CSS gradient does), never a grey
   const WARM = [156, 106, 74];
-  const fadeMix = (own, t) => (own === RGB.night ? (t < .45 ? mix(RGB.paper, WARM, t / .45) : mix(WARM, own, (t - .45) / .55)) : mix(RGB.paper, own, t));
+  const fadeMix = (own, t) => (own === RGB.night || own === RGB.deep ? (t < .45 ? mix(RGB.paper, WARM, t / .45) : mix(WARM, own, (t - .45) / .55)) : mix(RGB.paper, own, t));
   const toned = [...document.querySelectorAll('main [data-tone], footer[data-tone]')];
   // Where the sections and the elements still to come in sit on the page: measured once, and again only when the
   // page's height or the window changes, so a scroll just compares numbers. Measuring them on every scroll (dozens of

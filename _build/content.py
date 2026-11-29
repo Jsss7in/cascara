@@ -94,7 +94,7 @@ def drinks():
           </ul>
         </article>''')
     return f'''    <!-- Ideas for the glass: a bar menu, alcohol-free -->
-    <section class="drinks" data-tone="night" data-fade="top bottom" id="ideen" aria-labelledby="ideen-title">
+    <section class="drinks" data-tone="night" id="ideen" aria-labelledby="ideen-title">
       <!--drips-->
       <header class="drinks__head">
         <p class="eyebrow" data-reveal>Ideen fürs Glas</p>
@@ -173,7 +173,7 @@ def stands():
             f'      </li>')
     return (
         '    <!-- Where our stand is: four dates, a skyline and a map each -->\n'
-        '    <section class="stands" data-tone="paper" id="staende" aria-labelledby="staende-title">\n'
+        '    <section class="stands" data-tone="night" id="staende" aria-labelledby="staende-title">\n'
         '      <div class="stands__inner">\n'
         '        <header class="stands__head">\n'
         '          <p class="eyebrow" data-reveal>Unterwegs</p>\n'
@@ -372,7 +372,8 @@ def shop():
         for k, v in PRODUCT_FACTS)
     return (
         '    <!-- The two kinds, two sizes, with their prices -->\n'
-        '    <section class="shop" data-tone="paper" id="shop" aria-labelledby="shop-title">\n'
+        '    <section class="shop" data-tone="night" data-fade="top" id="shop" aria-labelledby="shop-title">\n'
+        '      <!--drip-->\n'
         '      <div class="shop__inner shop__top">\n'
         '        <header class="shop__head">\n'
         '          <p class="eyebrow" data-reveal>Sorten</p>\n'
@@ -432,7 +433,7 @@ def team():
               + '\n'.join(member(n, t) for n, t in enumerate(TEAM)) + '\n          </ul>\n        </div>')
     return (
         '    <!-- The team: six students, one company -->\n'
-        '    <section class="team" data-tone="paper" id="team" aria-labelledby="team-title">\n'
+        '    <section class="team" data-tone="night" id="team" aria-labelledby="team-title">\n'
         '      <div class="team__inner">\n'
         '        <div class="team__head">\n'
         '          <div class="team__copy">\n'
@@ -566,7 +567,7 @@ def rueckgabe():
         f'      </li>' for i, p in enumerate(RETURN_POINTS))
     return (
         '    <!-- The bottle return: three steps, then the map of the places in Freiburg and around it -->\n'
-        '    <section class="stands rueck" data-tone="paper" id="rueckgabe" aria-labelledby="rueckgabe-title">\n'
+        '    <section class="stands rueck" data-tone="night" id="rueckgabe" aria-labelledby="rueckgabe-title">\n'
         '      <div class="stands__inner">\n'
         '        <header class="stands__head">\n'
         '          <p class="eyebrow" data-reveal>Rückgabe</p>\n'
@@ -595,9 +596,10 @@ def rueckgabe():
 
 V['RUECKGABE'] = rueckgabe()
 
-V['DRINKS'] = V['DRINKS'].replace('<!--drips-->',
-    f'<svg class="drinks__drip drinks__drip--top" viewBox="0 0 1007 {DRIP_TOP[1]}" preserveAspectRatio="none" aria-hidden="true"><path d="{DRIP_TOP[0]}"/></svg>\n'
-    f'      <svg class="drinks__drip drinks__drip--low" viewBox="0 0 1007 {DRIP_LOW[1]}" preserveAspectRatio="none" aria-hidden="true"><path d="{DRIP_LOW[0]}"/></svg>')
+# the bar menu now lies between brown sections: no drips (the page turns brown once, at the shop's head)
+V['DRINKS'] = V['DRINKS'].replace('      <!--drips-->\n', '')
+V['SHOP'] = V['SHOP'].replace('<!--drip-->',
+    f'<svg class="shop__drip" viewBox="0 0 1007 {DRIP_TOP[1]}" preserveAspectRatio="none" aria-hidden="true"><path d="{DRIP_TOP[0]}"/></svg>')
 
 CHAPTERS = [
  ('shop', 'Sorten', 'Zwei Sorten, zwei Grössen'),
@@ -676,7 +678,7 @@ def menu_button():
 
 def footer(base=''):
     links = ''.join(f'<li><a href="{base}#{k}">{t}</a></li>' for k, t, _ in CHAPTERS)
-    return f'''  <footer class="footer" data-tone="terra" data-fade="top">
+    return f'''  <footer class="footer" data-tone="deep">
     <svg class="footer__drip" viewBox="0 0 1007 {DRIP_TOP[1]}" preserveAspectRatio="none" aria-hidden="true"><path d="{DRIP_TOP[0]}"/></svg>
     <div class="footer__top">
       <a class="footer__brand" href="{base}#top" aria-label="Zum Seitenanfang">
