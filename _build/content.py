@@ -287,6 +287,17 @@ def shop_overlay(size, cls):
     for i, c in enumerate(o['clouds']):
         out.append(f'            <span class="shop__cloud" style="left:{pc(c["x"], W)};top:{pc(c["y"], H)};width:{pc(c["w"], W)};'
                    f'--dur:{44 + i * 9}s;--drift:{c["dir"] * (14 + i * 4)}%">{c["svg"]}</span>')
+    f = o['farmer']
+    out.append(f'            <span class="shop__farmer" style="left:{pc(f["from"], W)};top:{pc(f["y"], H)};width:{pc(f["w"], W)};--walk:{100 * (f["to"] - f["from"]) / f["w"]:.1f}%">'
+               f'<svg viewBox="0 0 {f["w"]:.1f} {f["h"]:.1f}"><g class="dio__farmer-body">{f["svg"]}</g></svg></span>')
+    # the man on the left stands at the near end of his stretch (where he stays without motion) and walks off to the
+    # left from there (his drawing faces left); his loop takes as long as his stretch asks at an easy pace, so the two
+    # never step together, and the page meets him on his way back, coming towards the farm
+    m = o['man']
+    walk, dur = m['from'] - m['to'], 2 * abs(m['from'] - m['to']) / (.075 * m['h'])
+    out.append(f'            <span class="shop__farmer shop__farmer--man" style="left:{pc(m["to"], W)};top:{pc(m["y"], H)};width:{pc(m["w"], W)};'
+               f'--walk:{100 * walk / m["w"]:.1f}%;--dur:{dur:.1f}s;--delay:{-.9 * dur:.1f}s">'
+               f'<svg viewBox="0 0 {m["w"]:.1f} {m["h"]:.1f}"><g class="dio__farmer-body">{m["svg"]}</g></svg></span>')
     out += shop_flocks(o)
     out.append('          </div>')
     return '\n'.join(out), (H - o['base']) / H
@@ -305,7 +316,7 @@ def shop_flocks(o):
             # (start, end, wingspan, size at the end, loop, delay, formation[, start height where the title stands
             # above the words, not beside them: there the words run the full width, so the flock sets off just
             # beneath them]): from right of the title down to the farm
-            ((W * .405, -H * .14), (fx + W * .01, ftop - H * .09), W * .022, .3, 30, 2.5, loose, H * .05),
+            ((W * .405, -H * .62), (fx + W * .01, ftop - H * .09), W * .022, .3, 30, 2.5, loose, H * .05),
             # from beside the cards up towards the sun; a little larger at first, as they start close by
             ((W * .972, H * .925), (sx + R * .4, sy - R * .42), W * .025, .24, 34, 17, loose),
         ]
@@ -423,7 +434,7 @@ V['TEAM_P2'] = ('Im Company Programme von Young Enterprise Switzerland gründen 
 
 
 def team():
-    # first the photograph of all six, then an org chart: the CEO on top, the five others on a line beneath. Each card:
+    # first the photograph of all six, then the six side by side as equals, no hierarchy. Each card:
     # portrait, name, role, a short line, and what the role does.
     def member(person, top=False):
         key, name, role, short, tasks = person
@@ -440,13 +451,11 @@ def team():
                 f'              </div>\n'
                 f'            </article>\n'
                 '          </li>')
-    chart = ('        <div class="org" data-reveal>\n          <ul class="org__tree">\n'
-             + member(TEAM[0], True) + '\n'
-             '          </ul>\n          <ul class="org__row">\n'
-             + '\n'.join(member(t) for t in TEAM[1:]) + '\n          </ul>\n        </div>')
+    chart = ('        <div class="org" data-reveal>\n          <ul class="org__row">\n'
+             + '\n'.join(member(t) for t in TEAM) + '\n          </ul>\n        </div>')
     photo = ('        <figure class="team__photo" data-reveal>\n'
              '          <picture><source media="(max-width: 700px)" srcset="assets/team/team-900.webp">'
-             '<img src="assets/team/team.webp" alt="Das Team von Cascarup auf der Kirchentreppe: sechs Schülerinnen und Schüler in weissen Polos" width="1600" height="1066" loading="lazy" decoding="async"></picture>\n'
+             '<img src="assets/team/team.webp" alt="Das Team von Cascarup auf der Kirchentreppe: sechs Schülerinnen und Schüler in weissen Polos" width="1600" height="994" loading="lazy" decoding="async"></picture>\n'
              '        </figure>')
     return (
         '    <!-- The team: six students, one company -->\n'
@@ -615,8 +624,7 @@ V['RUECKGABE'] = rueckgabe()
 
 # the bar menu now lies between brown sections: no drips (the page turns brown once, at the shop's head)
 V['DRINKS'] = V['DRINKS'].replace('      <!--drips-->\n', '')
-V['INTRO_DRIP'] = ('<svg class="intro__drip" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true">'
-                   '<path d="M0 0H1440V22C1200 48 960 48 720 24C480 0 240 0 0 26Z"/></svg>')
+V['INTRO_DRIP'] = '<div class="intro__fade" aria-hidden="true"></div>'
 
 CHAPTERS = [
  ('shop', 'Sorten', 'Zwei Sorten, zwei Grössen'),
@@ -695,7 +703,7 @@ def menu_button():
 
 def footer(base=''):
     links = ''.join(f'<li><a href="{base}#{k}">{t}</a></li>' for k, t, _ in CHAPTERS)
-    return f'''  <footer class="footer" data-tone="deep">
+    return f'''  <footer class="footer" data-tone="paper">
     <svg class="footer__drip" viewBox="0 0 1007 {DRIP_TOP[1]}" preserveAspectRatio="none" aria-hidden="true"><path d="{DRIP_TOP[0]}"/></svg>
     <div class="footer__top">
       <a class="footer__brand" href="{base}#top" aria-label="Zum Seitenanfang">
