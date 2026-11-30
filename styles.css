@@ -661,8 +661,10 @@ html.has-menu, html.has-menu body { overflow: hidden; }
   .shop__over--wide { display: none; }
   .shop__over--narrow { display: block; }
 }
-/* the soil beneath the picture: the cards stand on it; it is the page's own brown */
-.shop__ground { position: relative; margin-top: -1px; padding: 0 var(--gutter) clamp(48px, 6vw, 84px); background: var(--night); }
+/* the soil beneath the picture: the cards stand on it, then it fades into the paper */
+.shop__ground { position: relative; margin-top: -1px; padding: 0 var(--gutter) clamp(150px, 16vw, 230px);
+  background: var(--grain) 0 0 / 180px 180px, linear-gradient(to bottom, #543520 0, #543520 calc(100% - clamp(190px, 20vw, 290px)), #6B3D24 calc(100% - clamp(140px, 15vw, 215px)), #A8734C calc(100% - clamp(90px, 9.5vw, 140px)), #D3AF89 calc(100% - clamp(40px, 4vw, 60px)), var(--paper) 100%);
+  background-blend-mode: soft-light, normal; }
 
 /* the two kinds side by side beneath the picture, as they stand on the table: the Original left, Cozy Spice right */
 .shop__grid { position: relative; z-index: 1; max-width: var(--max); margin: clamp(-90px, -6vw, -28px) auto 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); gap: 0 16px; }
@@ -1489,7 +1491,7 @@ a.rueck__pin { cursor: pointer; }
    ink back. main.js reads the same tones for the bar and for Safari's strip.
    ========================================================================== */
 :root { --night-deep: #462A1A; }
-[data-tone="night"], [data-tone="deep"], .shop__tail {
+[data-tone="night"], [data-tone="deep"] {
   --ink: var(--cream); --ink-2: rgba(242, 240, 230, .84); --ink-3: rgba(242, 240, 230, .78);
   --line: rgba(242, 240, 230, .26);
   --terra: var(--cream); --terra-ink: var(--cream);
@@ -1606,6 +1608,8 @@ a.rueck__pin { cursor: pointer; }
 @media (max-width: 700px) { .org__node--top { width: 100%; } }
 @media (max-width: 700px) { .org__tree { padding-bottom: 30px; } .org__tree::after { height: 30px; } }
 
-/* the shop is paper down to its soil; the soil is the page's brown, and what follows it (facts, note) stands on it */
-.shop { background: var(--paper); padding-bottom: 0; }
-.shop__tail { display: flow-root; background: var(--night); padding-bottom: calc(var(--section) * .35); }
+/* the shop is paper all the way: its soil fades into the paper, then the brown begins with the same wavy edge as the foot */
+.shop { background: var(--paper); padding-bottom: calc(var(--section) * .45); }
+.shop__tail { display: flow-root; }
+.intro { position: relative; }
+.intro__drip { position: absolute; left: 0; top: -1px; width: 100%; height: clamp(22px, 2.6vw, 34px); fill: var(--paper); pointer-events: none; }
