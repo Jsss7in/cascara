@@ -1542,19 +1542,6 @@ a.rueck__pin { cursor: pointer; }
 .drinks__group { padding-left: 0; padding-right: clamp(18px, 3vw, 48px); }
 .drinks__list li { border-top: 0; padding-top: 6px; }
 
-/* ---- The return map on the brown, too ---- */
-.rueck__map, .stand__map img { background: #3F2816; }
-.rueck__map { box-shadow: 0 0 0 1px rgba(242, 240, 230, .22); }
-.rueck__town { color: rgba(242, 240, 230, .86); text-shadow: 0 0 6px #3F2816, 0 0 3px #3F2816; }
-.rueck__town:first-child { color: var(--cream); }
-.rueck__loop ellipse { fill: rgba(242, 240, 230, .05); stroke: var(--cream); }
-.rueck__pin i { background: var(--cream); box-shadow: inset 0 0 0 5px var(--cream), inset 0 0 0 9px #3F2816; }
-.rueck__pin::before { background: rgba(242, 240, 230, .18); }
-.rueck__pin--soon i { background: rgba(63, 40, 22, .85); border-color: var(--cream); box-shadow: none; }
-.rueck__soon { background: rgba(63, 40, 22, .9); box-shadow: 0 0 0 1px rgba(242, 240, 230, .26), 0 18px 34px -24px rgba(0, 0, 0, .6); }
-.rueck__soon-tag { color: rgba(242, 240, 230, .78); }
-.rueck__soon-text { color: var(--cream); }
-
 /* ---- The team: the photograph of all six, then the org chart ---- */
 .team__photo { margin: clamp(40px, 5vw, 72px) 0 0; border-radius: var(--radius); overflow: hidden; }
 .team__photo img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
@@ -1693,12 +1680,6 @@ a.rueck__pin { cursor: pointer; }
    other rises from beside the cards towards the sun; both grow smaller as they fly off into the picture, then rest
    unseen for most of the loop. Each flock is two boxes, one carrying it down or up and away (ease-out), the other
 
-/* the header veil carries the same grain as the picture beneath it, and fades out longer, so the bar reads as transparent */
-.nav { padding-bottom: 40px;
-  background-image: var(--grain), linear-gradient(var(--nav-c, #B5602F) var(--nav-split, 100%), var(--nav-c2, #B5602F) var(--nav-split, 100%));
-  background-size: 180px 180px, auto; background-blend-mode: soft-light, normal;
-  -webkit-mask-image: linear-gradient(#000 0, #000 calc(100% - 78px), transparent 100%); mask-image: linear-gradient(#000 0, #000 calc(100% - 78px), transparent 100%); }
-.nav.is-fading { background-image: var(--grain), linear-gradient(var(--nav-c), var(--nav-c2)); }
 /* no seam where the warm sky meets the picture: both end in the picture's own top colour, and the picture fades into it */
 .shop__top::before { background: var(--grain) 0 0 / 180px 180px, linear-gradient(to bottom, var(--paper) 0, #F6E6CC 28%, #F0DABA 62%, #E9CCA8 100%); background-blend-mode: soft-light, normal; }
 .shop__stage { background: linear-gradient(to bottom, #E9CCA8 0, #E9CCA8 22%, rgba(233, 204, 168, 0) 22.1%); }
@@ -1713,3 +1694,76 @@ a.rueck__pin { cursor: pointer; }
 .product--cozy-spice .product__size[aria-pressed="true"] { background: #fff; }
 .shop__stage { background: linear-gradient(to bottom, #E9CCA8 0, #E9CCA8 22%, rgba(233, 204, 168, 0) 22.1%), linear-gradient(to bottom, transparent 60%, var(--soil) 60%); }
 .team__photo img { aspect-ratio: 1600 / 994; }
+
+/* over the opening the bar has no veil at all (with a mouse, where it is pinned): the picture itself runs up to the top
+   of the window, so the bar is the picture. Past the opening the veil is back, flat, in the colour beneath. */
+@media (pointer: fine) {
+  .nav[data-over="hero"] { background: none; -webkit-mask-image: none; mask-image: none; }
+}
+
+/* the story's lines in the tall capitals of our labels, one brown, larger */
+.hero__beat, .hero__beat--apart { font: 400 clamp(3rem, 5.4vw, 5.6rem)/.94 var(--label); letter-spacing: .012em; text-transform: uppercase; color: var(--night); }
+.hero__beat { width: min(42vw, 640px); }
+.hero__beat--apart { width: min(86vw, 1240px); }
+.hero__beat em { color: inherit; }
+@media (max-width: 900px) {
+  .hero__beat, .hero__beat--apart { width: auto; }
+  .hero__beat { font-size: clamp(2.8rem, 13vw, 4rem); }
+  .hero__beat--apart { font-size: clamp(2.4rem, 10.5vw, 3.4rem); }
+}
+
+/* the portraits as prints: straight, in a cream passe-partout like the paper of the page, a soft shadow beneath */
+.org__pic { box-sizing: border-box; padding: clamp(8px, .8vw, 12px); background: var(--paper); border-radius: 6px; object-position: 50% 16%;
+  box-shadow: 0 1px 0 rgba(255, 252, 245, .6) inset, 0 28px 46px -26px rgba(0, 0, 0, .6), 0 2px 6px rgba(0, 0, 0, .18); }
+@media (max-width: 700px) { .org__pic { width: min(82%, 320px); } }
+
+/* the soil fades into the paper without a seam: the colour eases out over a long run, and its grain thins out with it */
+.shop__ground { background: linear-gradient(to bottom, #543520 0, #543520 calc(100% - clamp(240px, 24vw, 360px)), #603A22 calc(100% - clamp(205px, 20.5vw, 308px)),
+  #7A4A2D calc(100% - clamp(168px, 17vw, 254px)), #9A6843 calc(100% - clamp(132px, 13.4vw, 200px)), #BA8D66 calc(100% - clamp(98px, 10vw, 148px)),
+  #D4B18E calc(100% - clamp(66px, 6.8vw, 100px)), #E6D3BA calc(100% - clamp(36px, 3.8vw, 56px)), #EFE8DA calc(100% - clamp(14px, 1.4vw, 22px)), var(--paper) 100%); }
+.shop__ground::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--grain) 0 0 / 180px 180px; mix-blend-mode: soft-light; opacity: .55;
+  -webkit-mask-image: linear-gradient(#000 0, #000 calc(100% - clamp(240px, 24vw, 360px)), transparent calc(100% - clamp(30px, 3vw, 46px)));
+  mask-image: linear-gradient(#000 0, #000 calc(100% - clamp(240px, 24vw, 360px)), transparent calc(100% - clamp(30px, 3vw, 46px))); }
+
+/* beneath «Zutaten und Hinweise» the paper ends in one drawn wave, edge to edge, and the brown is full from there */
+.intro__fade { display: none; }
+.intro__wave { position: absolute; left: 50%; top: -1px; width: 100vw; margin-left: -50vw; height: clamp(44px, 5.4vw, 92px); fill: var(--paper); pointer-events: none; }
+.intro__wave { max-width: none; }
+/* the warm sky over the shop's head comes in from nothing: colour and grain both fade in from the paper, no edge */
+.shop__stage::before { height: clamp(380px, 44vw, 720px); background: linear-gradient(to bottom, #F2E3CA 0, #EFD9BB 55%, #E9CCA8 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(0,0,0,.25) 16%, rgba(0,0,0,.62) 34%, rgba(0,0,0,.9) 52%, #000 66%);
+  mask-image: linear-gradient(to bottom, transparent 0, rgba(0,0,0,.25) 16%, rgba(0,0,0,.62) 34%, rgba(0,0,0,.9) 52%, #000 66%); }
+
+/* the birds: small silhouettes in the brown of the branch, each wing beating on its own shoulder, a few beats and a glide;
+   the flocks cross the whole sky, from the head of the shop into the picture, and are seen for most of their loop */
+.shop__bird svg { transform: none; animation: none; }
+.shop__bird path { fill: #4B3223; stroke: none; }
+.shop__wing { transform-box: view-box; transform-origin: 30px 15.6px; animation: shop-wing var(--fd, .66s) ease-in-out var(--fdl, 0s) infinite alternate; }
+.shop__wing--r { animation-name: shop-wing-r; }
+@keyframes shop-wing { 0% { transform: rotate(-24deg) scaleY(.9); } 100% { transform: rotate(30deg) scaleY(.62); } }
+@keyframes shop-wing-r { 0% { transform: rotate(24deg) scaleY(.9); } 100% { transform: rotate(-30deg) scaleY(.62); } }
+@keyframes shop-fly-x { 0% { transform: translate3d(0, 0, 0); } 90%, 100% { transform: translate3d(var(--x), 0, 0); } }
+@keyframes shop-fly-y { 0% { transform: translate3d(0, 0, 0) scale(1); animation-timing-function: cubic-bezier(.3, .2, .5, 1); } 90%, 100% { transform: translate3d(0, var(--y), 0) scale(var(--s)); } }
+@keyframes shop-fly-fade { 0%, 92%, 100% { opacity: 0; } 6%, 78% { opacity: .92; } }
+.shop__stage::before { bottom: calc(100% - 2px); }
+
+/* «Nichts an der Kirsche ist Abfall» and «Seit Jahrhunderten getrunken» as one chapter: the two paragraphs stand on the
+   same columns as the picture and the words beneath, the second leads straight down into «Getrocknet» along a fine line */
+.intro { max-width: calc(var(--max) + 2 * var(--gutter)); padding-bottom: calc(var(--section) * .3); }
+.intro__cols { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; gap: 0 24px; }
+.intro__cols p:first-child { grid-column: 1 / span 5; }
+.intro__cols p:last-child { grid-column: 8 / span 5; position: relative; padding-bottom: clamp(56px, 6vw, 96px); }
+.intro__cols p:last-child::after { content: ""; position: absolute; left: 0; bottom: 0; width: 1px; height: clamp(40px, 4.6vw, 76px);
+  background: linear-gradient(rgba(242, 240, 230, .5), rgba(242, 240, 230, 0)); }
+@media (max-width: 900px) {
+  .intro__cols { grid-template-columns: 1fr; gap: 20px; }
+  .intro__cols p:first-child, .intro__cols p:last-child { grid-column: auto; }
+  .intro__cols p:last-child { padding-bottom: 0; }
+  .intro__cols p:last-child::after { content: none; }
+}
+@media (min-width: 901px) {
+  .split__copy { align-self: start; padding-top: clamp(18px, 2vw, 32px); }
+  .intro__cols p:last-child::after { bottom: calc(var(--section) * -.3 - clamp(10px, 1.4vw, 22px)); height: calc(clamp(56px, 6vw, 96px) + var(--section) * .3); background: linear-gradient(rgba(242, 240, 230, .45), rgba(242, 240, 230, .12)); }
+}
+/* the prints stand in straight rows, all on one line */
+.org__node:nth-child(n) { margin-top: 0; }

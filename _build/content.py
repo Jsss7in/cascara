@@ -152,7 +152,7 @@ def stands():
         link = route(*s['at'])
         off = s.get('cancelled')
         badge = ('<p class="stand__badge" data-stand-badge>Abgesagt</p>' if off else '<p class="stand__badge" data-stand-badge hidden></p>')
-        img = (f'<img src="assets/maps/{s["map"]}.svg" alt="Karte: {s["place"]}, {s["town"]}" width="600" height="400" loading="lazy" decoding="async">')
+        img = (f'<img src="assets/maps/{s["map"]}.svg?v=hell" alt="Karte: {s["place"]}, {s["town"]}" width="600" height="400" loading="lazy" decoding="async">')
         mapbox = (f'<span class="stand__map">{img}</span>' if off else
                   f'<a class="stand__map" href="{link}" target="_blank" rel="noopener" aria-label="{s["title"]} in {s["town"]}: Karte öffnen">{img}</a>')
         links = '        <p class="stand__links stand__links--none" aria-hidden="true"></p>\n' if off else (f'        <p class="stand__links"><a href="{link}" target="_blank" rel="noopener">Route</a>'
@@ -310,22 +310,25 @@ def shop_flocks(o):
     moved in shares of the flock's own box, so they keep their path at every width of the picture."""
     W, H = o['W'], o['H']
     (sx, sy, R), (fx, ftop) = o['sun'], o['farm']
-    loose = ((3.4, 1.7), [(.17, .5, 1), (.41, .2, .88), (.62, .74, .94), (.86, .42, .8)])
+    # formations in wingspans: a loose chevron of five, a pair, a trio
+    vee = ((4.6, 2.4), [(.5, .2, 1), (.31, .48, .9), (.69, .44, .92), (.13, .8, .82), (.87, .76, .84)])
+    pair = ((2.6, 1.6), [(.3, .35, 1), (.72, .66, .86)])
+    trio = ((3.4, 2), [(.2, .3, .94), (.55, .62, 1), (.84, .24, .86)])
     if W / H > 1.6:
         flocks = [
-            # (start, end, wingspan, size at the end, loop, delay, formation[, start height where the title stands
-            # above the words, not beside them: there the words run the full width, so the flock sets off just
-            # beneath them]): from right of the title down to the farm
-            ((W * .405, -H * .62), (fx + W * .01, ftop - H * .09), W * .022, .3, 30, 2.5, loose, H * .05),
-            # from beside the cards up towards the sun; a little larger at first, as they start close by
-            ((W * .972, H * .925), (sx + R * .4, sy - R * .42), W * .025, .24, 34, 17, loose),
+            # (start, end, wingspan, size at the end, loop, delay, formation): all across the sky, from the head of
+            # the shop (above the picture, where the warm sky begins) into the picture, smaller as they go
+            # through the gap between the title and the market line, down towards the farm
+            ((W * .45, -H * .62), (fx + W * .03, ftop - H * .1), W * .03, .42, 24, 1.5, vee),
+            # in from the right edge beneath the button, towards the sun
+            ((W * 1.05, -H * .02), (sx + R * .2, sy - R * .55), W * .026, .34, 29, 11, trio),
+            # a pair high in the warm sky, drifting right, low over the hills at the end
+            ((W * .5, -H * .78), (W * .78, H * .1), W * .022, .5, 36, 19, pair),
         ]
     else:
-        # on a phone the words run the full width: the first flock comes down the margin beside them, one behind the
-        # other, and turns towards the farm only once it is over the picture
         flocks = [
-            ((W * .972, -H * .47), (fx + W * .01, ftop - H * .21), W * .06, .3, 30, 2.5, ((1.4, 3), [(.45, .86, 1), (.57, .5, .9), (.43, .14, .85)])),
-            ((W * .93, H * .5), (sx + R * .3, sy - R * .15), W * .068, .26, 34, 17, ((1.8, 2), [(.5, .2, 1), (.3, .55, .92), (.7, .78, .86)])),
+            ((-W * .1, -H * .42), (fx + W * .02, ftop - H * .18), W * .07, .45, 22, 1.5, trio),
+            ((W * 1.1, H * .02), (sx + R * .2, sy - R * .3), W * .062, .36, 27, 10, pair),
         ]
     pc = lambda v, of: f'{100 * v / of:.3f}%'
     out = []
@@ -333,7 +336,10 @@ def shop_flocks(o):
         fw, fh = span * bw, span * bh            # the flock's box; each bird is k wingspans wide, half that high
         inner = ''.join(
             f'<span class="shop__bird" style="left:{100 * (bx - k / bw / 2):.2f}%;top:{100 * (by - k / bh / 4):.2f}%;width:{100 * k / bw:.2f}%;'
-            f'--fd:{3.3 + j * .37:.2f}s;--fdl:{-j * 1.13:.2f}s"><svg viewBox="0 0 40 20"><path class="shop__glint" d="M1 11Q11 1 20 12.4Q29 1 39 11"/><path d="M1 11Q11 1 20 12.4Q29 1 39 11"/></svg></span>'
+            f'--fd:{.62 + j * .07:.2f}s;--fdl:{-j * .23:.2f}s"><svg viewBox="0 0 60 30">'
+            '<path class="shop__wing shop__wing--l" d="M30 15.4C25.6 8.6 17.4 5.2 2.6 9.2C13.2 9.6 21.6 12.6 28.4 18.4Z"/>'
+            '<path class="shop__wing shop__wing--r" d="M30 15.4C34.4 8.6 42.6 5.2 57.4 9.2C46.8 9.6 38.4 12.6 31.6 18.4Z"/>'
+            '<path d="M30 12.6C31.9 12.6 32.6 14.4 32.2 16.6C31.8 19 30.8 21.4 30 23.6C29.2 21.4 28.2 19 27.8 16.6C27.4 14.4 28.1 12.6 30 12.6Z"/></svg></span>'
             for j, (bx, by, k) in enumerate(birds))
         alt = ''.join(f';--ts:{pc(ys - fh / 2, H)};--ys:{100 * (y1 - ys) / fh:.1f}%' for ys in stacked)
         out.append(f'            <span class="shop__flock" style="left:{pc(x0 - fw / 2, W)};--t0:{pc(y0 - fh / 2, H)};width:{pc(fw, W)};height:{pc(fh, H)};'
@@ -604,7 +610,7 @@ def rueckgabe():
         '        <figure class="rueck__map" data-reveal>\n'
         f'          <span class="stand__badge rueck__badge">{"Rückgabestellen" if RETURN_POINTS else "Bald"}</span>\n'
         '          <div class="rueck__sheet">\n'
-        '            <img src="assets/maps/rueckgabe-region.svg" alt="Karte: Freiburg und Umgebung" width="900" height="600" loading="lazy" decoding="async">\n'
+        '            <img src="assets/maps/rueckgabe-region.svg?v=hell" alt="Karte: Freiburg und Umgebung" width="900" height="600" loading="lazy" decoding="async">\n'
         # the ring round Freiburg and the towns about it, in the middle of the picture: wide on wide screens, rounder
         # on phones (which show the middle half of the map, top to bottom), there a little higher: the note covers its foot
         '            <svg class="rueck__loop" viewBox="0 0 900 600" aria-hidden="true">'
@@ -624,7 +630,8 @@ V['RUECKGABE'] = rueckgabe()
 
 # the bar menu now lies between brown sections: no drips (the page turns brown once, at the shop's head)
 V['DRINKS'] = V['DRINKS'].replace('      <!--drips-->\n', '')
-V['INTRO_DRIP'] = '<div class="intro__fade" aria-hidden="true"></div>'
+V['INTRO_DRIP'] = ('<svg class="intro__wave" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true">'
+                   '<path d="M0 0H1440V40C1318 66 1186 84 1040 82C872 80 744 40 576 30C408 20 262 46 136 68C88 76 42 82 0 84Z"/></svg>')
 
 CHAPTERS = [
  ('shop', 'Sorten', 'Zwei Sorten, zwei Grössen'),

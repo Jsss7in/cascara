@@ -75,6 +75,9 @@
     const above = sectionAt(0), below = sectionAt(h);
     // over a fade the bar is a gradient itself, from the colour at its top to the colour at its foot
     const fading = !!(above.dataset.fade || below.dataset.fade);
+    // no veil only at the very start, while the drawn landscape fills the window; from the cherry's layers on it is back
+    const over = above === hero && (window.scrollY - hero.offsetTop) < .15 * Math.max(1, hero.offsetHeight - window.innerHeight) ? 'hero' : '';
+    if (nav.dataset.over !== over) nav.dataset.over = over;
     nav.classList.toggle('is-fading', fading);
     if (fading) {
       const c0 = colourOf(above, 0), c1 = colourOf(below, h), c = (v) => `rgb(${v})`;
