@@ -276,31 +276,100 @@ PRODUCT_FACTS = [
 ]
 chf = lambda x: f'{x:.2f}'
 
+def shop_overlay(size, cls):
+    """What moves over the shop's picture (rendered by _build/shopscene, overlay-<w>.json): its clouds drifting and
+    (the farmers that once walked here are gone), placed in shares of the picture so they sit where they were drawn."""
+    import pathlib
+    o = json.loads((pathlib.Path(__file__).parent / 'shopscene' / f'overlay-{size}.json').read_text())
+    W, H = o['W'], o['H']
+    pc = lambda v, of: f'{100 * v / of:.3f}%'
+    out = [f'          <div class="shop__over {cls}" aria-hidden="true">']
+    for i, c in enumerate(o['clouds']):
+        out.append(f'            <span class="shop__cloud" style="left:{pc(c["x"], W)};top:{pc(c["y"], H)};width:{pc(c["w"], W)};'
+                   f'--dur:{44 + i * 9}s;--drift:{c["dir"] * (14 + i * 4)}%">{c["svg"]}</span>')
+    out += shop_flocks(o)
+    out.append('          </div>')
+    return '\n'.join(out), (H - o['base']) / H
+
+
+def shop_flocks(o):
+    """Two small flocks over the shop, now and then: one from beside the title down into the picture's sky towards
+    the farm, the other up from beside the cards towards the sun; both grow smaller as they fly off into the picture.
+    All in the picture's own pixels (W wide, H high; the title lies above it, the cards over its foot), placed and
+    moved in shares of the flock's own box, so they keep their path at every width of the picture."""
+    W, H = o['W'], o['H']
+    (sx, sy, R), (fx, ftop) = o['sun'], o['farm']
+    loose = ((3.4, 1.7), [(.17, .5, 1), (.41, .2, .88), (.62, .74, .94), (.86, .42, .8)])
+    if W / H > 1.6:
+        flocks = [
+            # (start, end, wingspan, size at the end, loop, delay, formation[, start height where the title stands
+            # above the words, not beside them: there the words run the full width, so the flock sets off just
+            # beneath them]): from right of the title down to the farm
+            ((W * .405, -H * .14), (fx + W * .01, ftop - H * .09), W * .022, .3, 30, 2.5, loose, H * .05),
+            # from beside the cards up towards the sun; a little larger at first, as they start close by
+            ((W * .972, H * .925), (sx + R * .4, sy - R * .42), W * .025, .24, 34, 17, loose),
+        ]
+    else:
+        # on a phone the words run the full width: the first flock comes down the margin beside them, one behind the
+        # other, and turns towards the farm only once it is over the picture
+        flocks = [
+            ((W * .972, -H * .47), (fx + W * .01, ftop - H * .21), W * .06, .3, 30, 2.5, ((1.4, 3), [(.45, .86, 1), (.57, .5, .9), (.43, .14, .85)])),
+            ((W * .93, H * .5), (sx + R * .3, sy - R * .15), W * .068, .26, 34, 17, ((1.8, 2), [(.5, .2, 1), (.3, .55, .92), (.7, .78, .86)])),
+        ]
+    pc = lambda v, of: f'{100 * v / of:.3f}%'
+    out = []
+    for (x0, y0), (x1, y1), span, s1, dur, delay, ((bw, bh), birds), *stacked in flocks:
+        fw, fh = span * bw, span * bh            # the flock's box; each bird is k wingspans wide, half that high
+        inner = ''.join(
+            f'<span class="shop__bird" style="left:{100 * (bx - k / bw / 2):.2f}%;top:{100 * (by - k / bh / 4):.2f}%;width:{100 * k / bw:.2f}%;'
+            f'--fd:{3.3 + j * .37:.2f}s;--fdl:{-j * 1.13:.2f}s"><svg viewBox="0 0 40 20"><path class="shop__glint" d="M1 11Q11 1 20 12.4Q29 1 39 11"/><path d="M1 11Q11 1 20 12.4Q29 1 39 11"/></svg></span>'
+            for j, (bx, by, k) in enumerate(birds))
+        alt = ''.join(f';--ts:{pc(ys - fh / 2, H)};--ys:{100 * (y1 - ys) / fh:.1f}%' for ys in stacked)
+        out.append(f'            <span class="shop__flock" style="left:{pc(x0 - fw / 2, W)};--t0:{pc(y0 - fh / 2, H)};width:{pc(fw, W)};height:{pc(fh, H)};'
+                   f'--x:{100 * (x1 - x0) / fw:.1f}%;--y0:{100 * (y1 - y0) / fh:.1f}%{alt};--s:{s1};--dur:{dur}s;--delay:{delay}s"><span>{inner}</span></span>')
+    return out
+
+
 def shop():
-    # The shop is two columns on the page's own brown, no picture behind them: above them one small 3D scene with both
-    # bottles (shop3d.js; the two photographs stand in until it runs), then per kind its name, its taste and its sizes.
-    # Nothing is sold on the page: the bottles are for our markets, so the head says so and links to the next stand.
-    cols, fall = [], []
+    # The shop stands in the plantation: the evening sky runs on over its title, the picture goes from edge to edge –
+    # our table on the coffee field, clouds drifting, now and then
+    # a few birds – and on the table both kinds side by side, the Original on the left beside a little heap of cascara,
+    # Cozy Spice on the right beside cinnamon and star anise, each in the size chosen in its card. The soil runs on
+    # beneath the picture, behind the two cards, and fades into the paper.
+    cards, stand = [], []
     for n, pr in enumerate(PRODUCTS):
+        data = json.dumps({'id': pr['id'], 'name': pr['name'],
+                           'sizes': [{'ml': ml, 'price': price} for ml, price in pr['sizes']]}, ensure_ascii=False)
         sizes = ''.join(
-            f'<div><dt>{ml} ml<span>{BOTTLE_NAME[ml]}</span></dt><dd>CHF {chf(price)}</dd></div>' for ml, price in pr['sizes'])
-        notes = ''.join(f'<li>{t}</li>' for t in pr['notes'])
-        fall.append(f'<img src="assets/bottle/{pr["id"]}-500.webp" alt="{pr["name"]}, Flasche mit 500 ml" height="520" loading="lazy" decoding="async">')
-        cols.append(
-            f'        <article class="kind kind--{pr["id"]}" data-reveal style="--d:{n}">\n'
-            f'          <h3 class="kind__name">{pr["name"]}</h3>\n'
-            f'          <p class="kind__tag">{pr["tag"]}</p>\n'
-            f'          <p class="kind__label">Geschmack</p>\n'
-            f'          <ul class="kind__notes">{notes}</ul>\n'
-            f'          <p class="kind__text">{pr["text"]}</p>\n'
-            f'          <dl class="kind__sizes">{sizes}</dl>\n'
+            f'<button type="button" class="product__size" data-size="{ml}" aria-pressed="{str(ml == FIRST).lower()}">'
+            f'<span class="product__ml">{ml} ml</span><span class="product__each">CHF {chf(price)}</span></button>'
+            for ml, price in pr['sizes'])
+        for ml, _ in pr['sizes']:
+            w, h = STAND[ml]
+            shown = ml == FIRST
+            stand.append(f'          <span class="stand-bottle stand-bottle--{ml} stand-bottle--{"lr"[n]}{" is-shown" if shown else ""}" data-kind="{pr["id"]}" data-ml="{ml}">'
+                         f'<img src="assets/shop/stand/{pr["id"]}-{ml}.webp" width="{w}" height="{h}" alt="{pr["name"]}, {BOTTLE_NAME[ml]} mit {ml} ml"'
+                         f'{"" if shown else " loading=" + chr(34) + "lazy" + chr(34)} decoding="async"></span>')
+        price0 = dict(pr['sizes'])[FIRST]
+        cards.append(
+            f'        <article class="product product--{pr["id"]}" data-reveal style="--d:{n}" data-product=\'{data}\'>\n'
+            '            <div class="product__top">\n'
+            f'              <h3 class="product__name">{pr["name"]}</h3>\n'
+            f'              <p class="product__price" data-price>CHF {chf(price0)}</p>\n'
+            '            </div>\n'
+            f'            <p class="product__tag">{pr["tag"]}</p>\n'
+            f'            <p class="product__text">{pr["text"]}</p>\n'
+            f'            <div class="product__sizes" role="group" aria-label="Grösse">{sizes}</div>\n'
+            +
             '        </article>')
+    wide, foot = shop_overlay(1360, 'shop__over--wide')
+    narrow, _ = shop_overlay(390, 'shop__over--narrow')
     facts = '\n'.join(
         f'            <div><dt>{k}</dt><dd>{v if v else chr(60) + "span class=" + chr(34) + "muted" + chr(34) + ">folgt</span>"}</dd></div>'
         for k, v in PRODUCT_FACTS)
     return (
         '    <!-- The two kinds, two sizes, with their prices -->\n'
-        '    <section class="shop" data-tone="night" id="shop" aria-labelledby="shop-title">\n'
+        '    <section class="shop" data-tone="paper" id="shop" aria-labelledby="shop-title">\n'
         '      <div class="shop__inner shop__top">\n'
         '        <header class="shop__head">\n'
         '          <p class="eyebrow" data-reveal>Sorten</p>\n'
@@ -311,18 +380,20 @@ def shop():
         '          </div>\n'
         '        </header>\n'
         '      </div>\n'
-        '      <div class="shop__inner">\n'
-        '        <div class="shop3d" data-shop3d aria-label="Die zwei Sorten: Original und Cozy Spice">\n'
-        '          <canvas class="shop3d__canvas" aria-hidden="true"></canvas>\n'
-        '          <div class="shop3d__fallback">' + ''.join(fall) + '</div>\n'
-        '        </div>\n'
-        '        <div class="shop__kinds">\n' + '\n'.join(cols) + '\n        </div>\n'
+        f'      <div class="shop__stage" data-shop-stage data-pause-away style="--foot:{100 * foot:.2f}%">\n'
+        '        <picture><source media="(max-width: 700px)" srcset="assets/shop/feld-390.webp" width="390" height="394">'
+        '<img class="shop__field" src="assets/shop/feld-1360.webp" width="1360" height="650" alt="Ein Holztisch auf der Kaffeeplantage in der Abendsonne" loading="lazy" decoding="async"></picture>\n'
+        + wide + '\n' + narrow + '\n' + '\n'.join(stand) + '\n      </div>\n'
+        '      <div class="shop__ground">\n'
+        '        <div class="shop__grid">\n' + '\n'.join(cards) + '\n        </div>\n'
+        '      </div>\n'
+        '      <div class="shop__tail"><div class="shop__inner">\n'
         '        <details class="shop__facts">\n'
         '          <summary>Zutaten und Hinweise</summary>\n'
         '          <dl class="facts">\n' + facts + '\n          </dl>\n'
         '        </details>\n'
         '        <p class="shop__note">Alle Preise in Schweizer Franken. Die Partizipationsscheine sind ausverkauft: Danke an alle, die uns unterstützt haben!</p>\n'
-        '      </div>\n'
+        '      </div></div>\n'
         '    </section>')
 
 
