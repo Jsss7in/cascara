@@ -291,3 +291,12 @@
   }
 
 })();
+
+// the shop's warm sky starts at the shop's own top: how far the picture lies below it, measured, not guessed
+(() => {
+  const shop = document.querySelector('.shop'), stage = shop && shop.querySelector('.shop__stage');
+  if (!stage) return;
+  const lift = () => shop.style.setProperty('--lift', `${stage.offsetTop}px`);
+  lift();
+  if ('ResizeObserver' in window) new ResizeObserver(lift).observe(shop); else window.addEventListener('resize', lift);
+})();

@@ -76,6 +76,24 @@ function leaf(x, y, len, wid, a, rnd) {
   return { shape, veins };
 }
 
+
+// the branch's leaf, drawn as in a flat illustration: an elliptic coffee leaf with its drawn-out tip, smooth-edged, split
+// along a gently curved midrib into a lit half and a shaded half, with a fine light rib between them
+function flatLeaf(x, y, len, wid, a, bend = .06) {
+  const n = 26, top = [], bot = [], rib = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    let h = Math.sin(Math.PI * Math.pow(t, .82)) * (1 - .22 * t);
+    if (t > .74) h *= 1 - Math.pow((t - .74) / .26, 1.15) * .72;   // the acuminate tip
+    if (t < .06) h *= t / .06 * .7 + .3;                            // a narrow base where the stalk meets it
+    const m = Math.sin(Math.PI * t) * bend * len;
+    rib.push([t * len, m]); top.push([t * len, m - h * wid]); bot.push([t * len, m + h * wid * .94]);
+  }
+  const c = Math.cos(a), s = Math.sin(a), at = ([u, v]) => [x + u * c - v * s, y + u * s + v * c];
+  const half = (edge) => curve([...edge.map(at), ...rib.slice().reverse().map(at)], true);
+  return { lit: half(top), shade: half(bot), rib: curve(rib.slice(1, n - 1).map(at)), stalk: [at([0, 0]), at([len * .05, 0])] };
+}
+
 const crestAt = (crest, x) => {
   for (let i = 1; i < crest.length; i++) if (crest[i][0] >= x) {
     const [x0, y0] = crest[i - 1], [x1, y1] = crest[i];
@@ -521,58 +539,68 @@ export function createDiorama(root, { only, keep = [] } = {}) {
       let node = 0, best = Infinity;
       for (let i = 0; i <= 100; i++) { const [x, y] = along(i / 100), d = Math.hypot(x - pts[2][0], y - pts[2][1]); if (d < best) { best = d; node = i / 100; } }
       let back = '', front = '', fruit = '';
-      const veins = [];
-      const put = (t, l, wd, a, shade, behind = false) => {
-        const [x, y] = along(t), lf = leaf(x, y, l * r, l * wd * r, a, rnd);
-        const p = `<path fill="${C.br.leaf[shade]}" d="${lf.shape}"/>`;
+      const tone = [['#57392A', '#43291C'], ['#5E3F2E', '#4A2F21'], ['#4F3425', '#3D261A']];
+      const put = (t, l, wd, a, shade, behind = false, bend = .06) => {
+        const [x, y] = along(t), lf = flatLeaf(x, y, l * r, l * wd * r, a, bend), [lt, dk] = tone[shade % 3];
+        const p = `<path fill="${lt}" d="${lf.lit}"/><path fill="${dk}" d="${lf.shade}"/>`
+          + `<path fill="none" stroke="#8A6650" stroke-opacity=".55" stroke-width="${f1(Math.max(1, r * .018))}" stroke-linecap="round" d="${lf.rib}"/>`;
         if (behind) back += p; else front += p;
-        veins.push(lf.veins);
       };
       const k = narrow ? .74 : .76;
-      // the crown behind the fruit, from the node – none to its upper left, where the cherry's name stands
-      put(node, 3.3 * k, .31, -1.2, 0, true);
-      put(node, 2.8 * k, .3, -.75, 1, true);
-      put(node, 2.5 * k, .3, -3.05, 3, true);
+      // the crown behind the fruit, from the node (none to its upper left, where the cherry's name stands)
+      put(node, 3.3 * k, .34, -1.2, 0, true, .05);
+      put(node, 2.8 * k, .33, -.75, 1, true, .04);
+      put(node, 2.5 * k, .33, -3.05, 2, true, -.05);
       // pairs along the twig, towards the edge
-      put(node * .62, 3.2 * k, .32, -1.45, 2);
-      put(node * .6, 2.9 * k, .31, 1.2, 0);
+      put(node * .62, 3.2 * k, .35, -1.45, 1, false, .06);
+      put(node * .6, 2.9 * k, .34, 1.2, 0, false, -.06);
       if (!narrow) {
-        put(node * .25, 3 * k, .31, -1.15, 3);
-        put(node * .22, 2.7 * k, .3, 1.5, 1);
+        put(node * .25, 3 * k, .34, -1.15, 2, false, .05);
+        put(node * .22, 2.7 * k, .33, 1.5, 1, false, -.05);
       }
-      // the young tip: two small, lighter leaves
-      put(.97, 1.25 * k, .3, -2.55, 2);
-      put(.97, 1.05 * k, .3, -1.85, 2);
+      // the young tip: two small leaves
+      put(.97, 1.25 * k, .32, -2.55, 1, false, .04);
+      put(.97, 1.05 * k, .32, -1.85, 0, false, -.04);
       const L = [], Rt = [];
       for (let i = 0; i <= 40; i++) {
         const t = i / 40, [x, y] = along(t), [x2, y2] = along(Math.min(1, t + .01)), [x0, y0] = along(Math.max(0, t - .01));
-        const nx = -(y2 - y0), ny = x2 - x0, nl = Math.hypot(nx, ny) || 1, wv = r * (.14 - .075 * t);
+        const nx = -(y2 - y0), ny = x2 - x0, nl = Math.hypot(nx, ny) || 1, wv = r * (.12 - .07 * t);
         L.push([x + nx / nl * wv, y + ny / nl * wv]); Rt.push([x - nx / nl * wv, y - ny / nl * wv]);
       }
       const twig = curve([...L, ...Rt.reverse()], true);
-      // the cluster at the node: three paper cherries round the real one, nearly its size, on short stalks
+      // a light line along the twig's upper side, where the evening light catches it
+      const glint = curve(L.slice(2, 34).map(([x, y], i) => { const [px, py] = along(i / 40 + .05); return [x + (px - x) * .45, y + (py - y) * .45]; }));
+      // the second cherry at the node, flat as in our illustration: one red, a darker rim on its shaded side, the
+      // white gloss, and the little crown at its end
       const [nx0, ny0] = along(node);
-      for (const [dx, dy, c, rr] of [[.74, -.02, C.br.berry, .46]]) {
-        const fx = nx0 + dx * fr, fy = ny0 + dy * fr, a = rr * fr, b = rr * fr * 1.12;
-        fruit += `<path fill="none" stroke="${C.br.twig}" stroke-width="${f1(fr * .05)}" stroke-linecap="round" d="M${f1(nx0)} ${f1(ny0)}L${f1(fx)} ${f1(fy - b * .8)}"/>`
-          + `<ellipse fill="${c}" cx="${f1(fx)}" cy="${f1(fy)}" rx="${f1(a)}" ry="${f1(b)}"/>`
-          + `<ellipse fill="${C.br.shine}" fill-opacity="1" cx="${f1(fx - a * .34)}" cy="${f1(fy - b * .4)}" rx="${f1(a * .3)}" ry="${f1(b * .17)}" transform="rotate(-28 ${f1(fx - a * .34)} ${f1(fy - b * .4)})"/>`;
+      {
+        const fx = nx0 + .74 * fr, fy = ny0 - .02 * fr, a = .46 * fr, b = .46 * fr * 1.12;
+        fruit += `<path fill="none" stroke="#4A2F21" stroke-width="${f1(fr * .05)}" stroke-linecap="round" d="M${f1(nx0)} ${f1(ny0)}L${f1(fx)} ${f1(fy - b * .8)}"/>`
+          + `<ellipse fill="#B8352F" cx="${f1(fx)}" cy="${f1(fy)}" rx="${f1(a)}" ry="${f1(b)}"/>`
+          + `<path fill="#9C2A24" d="M${f1(fx + a * .98)} ${f1(fy - b * .2)}A${f1(a)} ${f1(b)} 0 0 1 ${f1(fx - a * .55)} ${f1(fy + b * .83)}A${f1(a * .92)} ${f1(b * .9)} 0 0 0 ${f1(fx + a * .98)} ${f1(fy - b * .2)}Z"/>`
+          + `<ellipse fill="#F6B8B0" cx="${f1(fx - a * .34)}" cy="${f1(fy - b * .4)}" rx="${f1(a * .3)}" ry="${f1(b * .17)}" transform="rotate(-28 ${f1(fx - a * .34)} ${f1(fy - b * .4)})"/>`
+          + `<circle fill="#6E2219" cx="${f1(fx + a * .08)}" cy="${f1(fy + b * .9)}" r="${f1(a * .09)}"/>`;
       }
-      // blossoms: five pointed petals round a middle, on short stalks off the twig
+      // blossoms in small clusters at the leaf axils, as coffee flowers: five slender petals, a pale heart with its
+      // stamens, and a bud or two still closed
       const blossom = (x, y, sz, rot) => {
-        let d = '';
+        let d = '', st = '';
         for (let i = 0; i < 5; i++) {
           const q = rot + i * 72 * Math.PI / 180, c = Math.cos(q), sn = Math.sin(q);
           const P = (u, v) => `${f1(x + u * c - v * sn)} ${f1(y + u * sn + v * c)}`;
           d += `M${f1(x)} ${f1(y)}C${P(sz * .22, sz * .28)} ${P(sz * .22, sz * .78)} ${P(0, sz)}C${P(-sz * .22, sz * .78)} ${P(-sz * .22, sz * .28)} ${f1(x)} ${f1(y)}Z`;
+          const q2 = q + 36 * Math.PI / 180, ex = x - Math.sin(q2) * sz * .34, ey = y + Math.cos(q2) * sz * .34;
+          st += `<path stroke="#E7D9B8" stroke-width="${f1(Math.max(.8, sz * .025))}" d="M${f1(x)} ${f1(y)}L${f1(ex)} ${f1(ey)}"/><circle fill="#C9A86A" cx="${f1(ex)}" cy="${f1(ey)}" r="${f1(sz * .045)}"/>`;
         }
-        return `<path fill="${C.br.petal}" d="${d}"/>`;
+        return `<path fill="#F4F0E4" d="${d}"/><path fill="#E4DCC8" fill-opacity=".7" d="${d}" transform="translate(${f1(sz * .02)} ${f1(sz * .03)})" style="mix-blend-mode:multiply"/>`
+          + `<circle fill="#EFE6CF" cx="${f1(x)}" cy="${f1(y)}" r="${f1(sz * .11)}"/>${st}`;
       };
       const [bx, by] = along(node * .66), [cx2, cy2] = along(node * .36);
-      const stalk = (x0, y0, x1, y1) => `<path fill="none" stroke="${C.br.twig}" stroke-width="${f1(r * .05)}" stroke-linecap="round" d="M${f1(x0)} ${f1(y0)}L${f1(x1)} ${f1(y1)}"/>`;
+      const stalk = (x0, y0, x1, y1) => `<path fill="none" stroke="#4A2F21" stroke-width="${f1(r * .05)}" stroke-linecap="round" d="M${f1(x0)} ${f1(y0)}L${f1(x1)} ${f1(y1)}"/>`;
       fruit += stalk(bx, by, bx - r * .1, by - r * .8) + blossom(bx - r * .1, by - r * .8, r * .85, -.45)
              + stalk(cx2, cy2, cx2 + r * .1, cy2 + r * .7) + blossom(cx2 + r * .1, cy2 + r * .7, r * .66, .35);
-      svgs.branch = `<defs>${shadow('dbr', 8, 10, .34)}</defs><g filter="url(#dbr)">${back}<path fill="${C.br.twig}" d="${twig}"/>${front}${fruit}</g>`;
+      svgs.branch = `<defs>${shadow('dbr', 8, 10, .34)}</defs><g filter="url(#dbr)">${back}<path fill="#4A2F21" d="${twig}"/>`
+        + `<path fill="none" stroke="#7A5641" stroke-opacity=".6" stroke-width="${f1(r * .02)}" stroke-linecap="round" d="${glint}"/>${front}${fruit}</g>`;
     }
     // close to the eye: big dark leaves at the edges, out of focus (wide screens)
     {

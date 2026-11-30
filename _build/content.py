@@ -175,7 +175,7 @@ def stands():
         '        <header class="stands__head">\n'
         '          <p class="eyebrow" data-reveal>Unterwegs</p>\n'
         '          <h2 class="display" id="staende-title" data-reveal style="--d:1">Hier findest<br>du <em>uns.</em></h2>\n'
-        '          <p class="stands__intro" data-reveal style="--d:2">Vier Daten, vier Orte. An diesen Tagen sind wir mit unserem Stand vor Ort: Komm vorbei und lern uns kennen.</p>\n'
+        '          <p class="stands__intro" data-reveal style="--d:2">Hier findest du, wo und wann wir mit unserem Stand unterwegs sind. Neue Daten kommen laufend dazu: Komm vorbei und lern uns kennen.</p>\n'
         '        </header>\n'
         '        <ol class="stands__list" data-stands-track>\n' + '\n'.join(items) + '\n        </ol>\n'
         '        <div class="stands__more" aria-hidden="false">\n'
@@ -319,15 +319,15 @@ def shop_flocks(o):
             # (start, end, wingspan, size at the end, loop, delay, formation): all across the sky, from the head of
             # the shop (above the picture, where the warm sky begins) into the picture, smaller as they go
             # through the gap between the title and the market line, down towards the farm
-            ((W * .45, -H * .62), (fx + W * .03, ftop - H * .1), W * .03, .42, 24, 1.5, vee),
+            ((W * .45, -H * .085), (fx + W * .03, ftop - H * .1), W * .03, .42, 24, 1.5, vee),
             # in from the right edge beneath the button, towards the sun
             ((W * 1.05, -H * .02), (sx + R * .2, sy - R * .55), W * .026, .34, 29, 11, trio),
             # a pair high in the warm sky, drifting right, low over the hills at the end
-            ((W * .5, -H * .78), (W * .78, H * .1), W * .022, .5, 36, 19, pair),
+            ((W * .52, -H * .11), (W * .78, H * .1), W * .022, .5, 36, 19, pair),
         ]
     else:
         flocks = [
-            ((-W * .1, -H * .42), (fx + W * .02, ftop - H * .18), W * .07, .45, 22, 1.5, trio),
+            ((-W * .1, -H * .3), (fx + W * .02, ftop - H * .18), W * .07, .45, 22, 1.5, trio),
             ((W * 1.1, H * .02), (sx + R * .2, sy - R * .3), W * .062, .36, 27, 10, pair),
         ]
     pc = lambda v, of: f'{100 * v / of:.3f}%'
@@ -336,10 +336,7 @@ def shop_flocks(o):
         fw, fh = span * bw, span * bh            # the flock's box; each bird is k wingspans wide, half that high
         inner = ''.join(
             f'<span class="shop__bird" style="left:{100 * (bx - k / bw / 2):.2f}%;top:{100 * (by - k / bh / 4):.2f}%;width:{100 * k / bw:.2f}%;'
-            f'--fd:{.62 + j * .07:.2f}s;--fdl:{-j * .23:.2f}s"><svg viewBox="0 0 60 30">'
-            '<path class="shop__wing shop__wing--l" d="M30 15.4C25.6 8.6 17.4 5.2 2.6 9.2C13.2 9.6 21.6 12.6 28.4 18.4Z"/>'
-            '<path class="shop__wing shop__wing--r" d="M30 15.4C34.4 8.6 42.6 5.2 57.4 9.2C46.8 9.6 38.4 12.6 31.6 18.4Z"/>'
-            '<path d="M30 12.6C31.9 12.6 32.6 14.4 32.2 16.6C31.8 19 30.8 21.4 30 23.6C29.2 21.4 28.2 19 27.8 16.6C27.4 14.4 28.1 12.6 30 12.6Z"/></svg></span>'
+            f'--fd:{.55 + j * .07:.2f}s;--fdl:{-j * .23:.2f}s"><svg viewBox="0 0 40 20"><path d="M1 11Q11 1 20 12.4Q29 1 39 11"/></svg></span>'
             for j, (bx, by, k) in enumerate(birds))
         alt = ''.join(f';--ts:{pc(ys - fh / 2, H)};--ys:{100 * (y1 - ys) / fh:.1f}%' for ys in stacked)
         out.append(f'            <span class="shop__flock" style="left:{pc(x0 - fw / 2, W)};--t0:{pc(y0 - fh / 2, H)};width:{pc(fw, W)};height:{pc(fh, H)};'
@@ -447,7 +444,9 @@ def team():
         lis = ''.join(f'<li>{t}</li>' for t in tasks)
         return (f'          <li class="org__node{" org__node--top" if top else ""}">\n'
                 f'            <article class="org__card" data-reveal>\n'
+                f'              <div class="org__frame">\n'
                 f'              <img class="org__pic" src="assets/team/p-{key}-360.webp" srcset="assets/team/p-{key}-360.webp 360w, assets/team/p-{key}.webp 720w" sizes="(max-width: 700px) 38vw, 240px" alt="{name}" width="720" height="960" loading="lazy" decoding="async">\n'
+                '              </div>\n'
                 f'              <div class="org__body">\n'
                 f'                <h3 class="org__name">{name}</h3>\n'
                 f'                <p class="org__role">{role}</p>\n'

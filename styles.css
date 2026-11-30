@@ -1767,3 +1767,127 @@ a.rueck__pin { cursor: pointer; }
 }
 /* the prints stand in straight rows, all on one line */
 .org__node:nth-child(n) { margin-top: 0; }
+
+/* ---- 1 December ---- */
+/* the story's lines: the header's capitals (Bebas Neue, spaced like the links), two colours again */
+.hero__beat, .hero__beat--apart { letter-spacing: .05em; line-height: 1; }
+.hero__beat em { color: var(--terra); }
+
+/* the three return steps as three cards, light as the paper, brown type */
+@media (min-width: 901px) { .stands__list.rueck__steps { display: grid; gap: clamp(14px, 1.6vw, 24px); } }
+.rueck__steps .stand.rueck__step { padding: clamp(24px, 2.4vw, 34px) clamp(22px, 2.2vw, 32px) clamp(26px, 2.6vw, 36px); border-radius: 26px; background: var(--paper);
+  box-shadow: 0 34px 60px -34px rgba(10, 4, 1, .8), inset 0 1px 0 rgba(255, 252, 245, .7); }
+.rueck__step .stand__icon { stroke: #B5602F; }
+.rueck__step .stand__date { color: #543520; }
+.rueck__step .stand__day { color: #B5602F; }
+.rueck__step .stand__when { color: #8A6B4C; }
+.rueck__step .stand__place { color: #5E4330; }
+@media (max-width: 900px) {
+  .stands__list.rueck__steps { display: grid; gap: 12px; border-top: 0; }
+  .rueck__steps .stand.rueck__step { padding: 20px 18px 20px; border-radius: 20px; }
+}
+
+/* less room between the dried cherries and «Ideen fürs Glas» */
+.split { padding-bottom: calc(var(--section) * .4); }
+.drinks { padding-top: calc(var(--section) * .5); }
+
+/* no line before «Getrocknet» */
+.intro__cols p:last-child { padding-bottom: 0; }
+.intro__cols p:last-child::after { content: none; }
+
+/* the warm sky over the shop's head starts exactly at the shop's top (main.js measures --lift), fading in from the paper */
+.shop__stage::before { height: calc(var(--lift, 420px) + 2px); }
+
+/* the portrait frame: a cream passe-partout with a fine inner line, and a coffee sprig grown over two corners,
+   drawn like the branch at the opening (flat dark leaves, glossy red cherries) */
+.org__frame { position: relative; width: 100%; }
+.org__frame .org__pic { width: 100%; outline: 1px solid rgba(84, 53, 32, .22); outline-offset: calc(-1 * clamp(8px, .8vw, 12px) - 4px); }
+.org__sprig { position: absolute; z-index: 1; width: clamp(74px, 7.4vw, 116px); pointer-events: none; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .28)); }
+.org__sprig svg { display: block; width: 100%; height: auto; }
+.org__sprig--a { top: clamp(-30px, -2.2vw, -20px); right: clamp(-30px, -2.2vw, -18px); transform: rotate(-8deg); }
+.org__sprig--b { bottom: clamp(-26px, -2vw, -16px); left: clamp(-30px, -2.2vw, -18px); width: clamp(60px, 6vw, 92px); transform: rotate(172deg); }
+.org__node:nth-child(even) .org__sprig--a { right: auto; left: clamp(-30px, -2.2vw, -18px); transform: scaleX(-1) rotate(-8deg); }
+.org__node:nth-child(even) .org__sprig--b { left: auto; right: clamp(-30px, -2.2vw, -18px); transform: scaleX(-1) rotate(172deg); }
+@media (max-width: 700px) {
+  .org__frame { width: min(82%, 320px); margin: 0 auto; }
+  .org__frame .org__pic { width: 100%; }
+}
+.org__sprig { width: clamp(84px, 8.4vw, 132px); filter: drop-shadow(0 5px 7px rgba(20, 8, 2, .45)); }
+.org__sprig--b { width: clamp(64px, 6.4vw, 100px); }
+
+/* the portraits as framed art: a light moulding with a soft gilded sheen and a fine lip, inside it a cream mat with a
+   bevelled cut that catches the light, then the photograph. No ornaments: the frame itself is the design. */
+.org__sprig { display: none; }
+.org__frame { --mould: clamp(9px, .9vw, 13px); padding: var(--mould); border-radius: 2px;
+  background: linear-gradient(135deg, #F7EFDD 0%, #DCC9A4 22%, #F1E6CF 40%, #CDB68E 62%, #EEE2C8 80%, #C2A97F 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 252, 240, .75), inset 0 0 0 2px rgba(122, 92, 52, .35),
+    inset 0 0 0 calc(var(--mould) - 2px) rgba(255, 250, 235, .06), 0 2px 4px rgba(0, 0, 0, .25), 0 34px 52px -28px rgba(0, 0, 0, .75); }
+.org__frame::after { content: ""; position: absolute; inset: var(--mould); pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(110, 80, 45, .4), inset 0 3px 7px rgba(70, 45, 20, .35); }
+.org__frame .org__pic { padding: clamp(14px, 1.5vw, 22px); border-radius: 0; background: #F4F0E4; box-shadow: none;
+  outline: 2px solid #FFFDF6; outline-offset: calc(-1 * clamp(14px, 1.5vw, 22px)); }
+@media (min-width: 901px) { .rueck__steps .rueck__step .stand__date { font-size: clamp(1.45rem, 1.9vw, 2.2rem); white-space: nowrap; } }
+
+/* the portraits, framed abstractly in our own shapes: the photograph ends at its foot in the wave of our label, behind
+   it a block of one of our colours, set off down and to the side, and a fine cream line set off the other way */
+.org__frame { --mould: 0px; --c: #B5602F; padding: 0; background: none; box-shadow: none; border-radius: 0; isolation: isolate; }
+.org__node:nth-child(3n+2) .org__frame { --c: #D9C3A0; }
+.org__node:nth-child(3n) .org__frame { --c: #8A5A3A; }
+.org__frame::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 28px 28px 22px 22px; background: var(--c);
+  transform: translate(clamp(10px, 1.1vw, 16px), clamp(10px, 1.1vw, 16px));
+  -webkit-mask: var(--wave) bottom / 100% 100% no-repeat; mask: var(--wave) bottom / 100% 100% no-repeat; }
+.org__frame::after { inset: 0; border-radius: 28px 28px 22px 22px; box-shadow: none; border: 1.5px solid rgba(242, 240, 230, .55);
+  transform: translate(calc(-1 * clamp(8px, .9vw, 12px)), calc(-1 * clamp(8px, .9vw, 12px))); }
+.org__frame .org__pic { padding: 0; background: none; outline: none; border-radius: 28px 28px 0 0; box-shadow: none;
+  -webkit-mask: var(--wave) bottom / 100% 100% no-repeat; mask: var(--wave) bottom / 100% 100% no-repeat; }
+.org__frame { --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 125' preserveAspectRatio='none'%3E%3Cpath d='M0 0H100V117C88 124 76 113 62 117C49 121 39 126 26 120C16 116 8 117 0 121Z'/%3E%3C/svg%3E"); }
+.org__frame::after { -webkit-mask: none; mask: none; border-bottom-color: transparent; }
+
+/* the cards without orange: all in our browns. The return steps: the icon in a soft beige disc, a fine inner edge,
+   the step's number set apart above its name */
+.rueck__steps .stand.rueck__step { box-shadow: 0 34px 60px -34px rgba(10, 4, 1, .8), inset 0 0 0 1px rgba(84, 53, 32, .08), inset 0 1px 0 rgba(255, 252, 245, .7); }
+.rueck__step .stand__icon { box-sizing: content-box; width: 34px; height: 34px; padding: 15px; border-radius: 50%; background: #E9DFCB; stroke: #543520; stroke-width: 1.8; }
+.rueck__step .stand__day { display: block; margin-bottom: 6px; font: 400 .9rem/1 var(--label); letter-spacing: .16em; color: #8A6B4C; }
+.rueck__step .stand__date { margin-top: 24px; }
+.rueck__step .stand__when { margin-top: 10px; padding-bottom: 14px; border-bottom: 1px solid rgba(84, 53, 32, .14); }
+.rueck__step .stand__place { margin-top: 14px; }
+.product__name, .product--cozy-spice .product__name { color: #543520; }
+@media (max-width: 900px) { .rueck__step .stand__icon { width: 26px; height: 26px; padding: 9px; } .rueck__step .stand__when { padding-bottom: 8px; } }
+.product__tag, .product--cozy-spice .product__tag { color: #8A6B4C; }
+
+/* the portrait frame, final: one cream moulding, nothing else. Wide and flat, lit softly from the top left, a slim
+   inner step down to the picture and a hairline where the picture sits in it; a quiet shadow on the wall */
+.org__frame { --mould: clamp(14px, 1.4vw, 20px); padding: var(--mould); border-radius: 3px; isolation: auto;
+  background: linear-gradient(145deg, #FBF8F0 0%, #F2EEE3 45%, #E7E0D0 100%);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .9), inset -1px -1px 0 rgba(150, 125, 95, .25), 0 2px 3px rgba(0, 0, 0, .2), 0 30px 46px -26px rgba(0, 0, 0, .7); }
+.org__frame::before { content: ""; position: absolute; z-index: 1; inset: calc(var(--mould) - 5px); border-radius: 2px; background: none; transform: none;
+  -webkit-mask: none; mask: none; pointer-events: none;
+  box-shadow: inset 0 0 0 5px #E9E3D5, inset 1px 1px 0 5px rgba(150, 125, 95, .3), inset -1px -1px 0 5px rgba(255, 255, 255, .8); }
+.org__frame::after { inset: var(--mould); border: 0; border-radius: 0; transform: none; box-shadow: inset 0 0 0 1px rgba(60, 38, 22, .35), inset 0 2px 6px rgba(40, 24, 12, .3); }
+.org__frame .org__pic { border-radius: 0; -webkit-mask: none; mask: none; }
+/* the shop's birds drawn as at the opening: the same brown stroke, the same beat of the wings */
+.shop__bird path { fill: none; stroke: #543520; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.shop__bird svg { transform-origin: 50% 70%; animation: dio-flap var(--fd, .6s) ease-in-out var(--fdl, 0s) infinite alternate; }
+
+/* team, final: no frame. Each portrait fades softly into the brown at its edges, and the words beneath stand on a
+   light card with brown type that overlaps the picture's foot a little */
+.org__frame { padding: 0; background: none; box-shadow: none; border-radius: 0; }
+.org__frame::before, .org__frame::after { content: none; }
+.org__frame .org__pic { padding: 0; background: none; outline: none; box-shadow: none; border-radius: 0;
+  -webkit-mask: radial-gradient(ellipse 72% 70% at 50% 42%, #000 58%, rgba(0, 0, 0, .55) 74%, transparent 100%);
+  mask: radial-gradient(ellipse 72% 70% at 50% 42%, #000 58%, rgba(0, 0, 0, .55) 74%, transparent 100%); }
+.org__body { position: relative; z-index: 1; width: calc(100% - clamp(16px, 2vw, 32px)); margin-top: clamp(-64px, -4.4vw, -36px); padding: clamp(20px, 2vw, 28px) clamp(18px, 1.8vw, 26px) clamp(22px, 2.2vw, 30px);
+  border-radius: 24px; background: var(--paper); box-shadow: 0 30px 50px -30px rgba(10, 4, 1, .8), inset 0 1px 0 rgba(255, 252, 245, .7); }
+.org__name { color: #543520; }
+.org__role { color: #8A6B4C; }
+.org__short { color: #5E4330; }
+.org__label { color: #8A6B4C; }
+.org__label::before { background: rgba(84, 53, 32, .22); }
+.org__tasks { color: #5E4330; }
+@media (max-width: 700px) { .org__body { width: calc(100% - 20px); margin-top: -40px; } }
+
+/* phones: the return cards one beneath the other, full width */
+@media (max-width: 900px) {
+  .stands__list.rueck__steps { grid-template-columns: 1fr; overflow: visible; }
+  .rueck__steps .stand.rueck__step { grid-template-columns: 48px minmax(0, 1fr); width: auto; min-width: 0; }
+}
