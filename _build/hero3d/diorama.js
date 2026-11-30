@@ -319,7 +319,7 @@ export function createDiorama(root, { only, keep = [] } = {}) {
         + `<stop offset="0" stop-color="${C.glow[0]}"/><stop offset=".22" stop-color="${C.glow[1]}" stop-opacity=".9"/>`
         + `<stop offset=".48" stop-color="${C.glow[2]}" stop-opacity=".42"/><stop offset="1" stop-color="${C.glow[2]}" stop-opacity="0"/></radialGradient></defs>`
         + `<radialGradient id="sund" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#FCEFD2"/><stop offset=".45" stop-color="#F6D7A2"/><stop offset="1" stop-color="#ECB077"/></radialGradient>`
-        + `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="${f1(cy + ry * 1.3)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F2F0E6" stop-opacity="0"/><stop offset=".55" stop-color="#EDCDA6" stop-opacity=".5"/><stop offset="1" stop-color="#EBBE8F" stop-opacity=".75"/></linearGradient>`
+        + `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="${f1(cy + ry * 1.3)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F6E4C8" stop-opacity="1"/><stop offset=".55" stop-color="#EDCDA6" stop-opacity=".5"/><stop offset="1" stop-color="#EBBE8F" stop-opacity=".75"/></linearGradient>`
         + `<rect width="${W}" height="${H}" fill="url(#sky)"/><rect width="${W}" height="${H}" fill="url(#glow)"/>`
         + `<path filter="url(#dsky)" fill="url(#sund)" d="${disc(sx, sy, R)}"/>`;
       const H2 = R * 1.75;

@@ -44,10 +44,10 @@ import { createDiorama } from './diorama.js';
   hero.edge = { top: paper, floor: paper, fadeFrom: Infinity, fadeH: 0 };
   // on phones, while the photograph shows, the band above it (under the clock and the bar) and below it take the
   // colour of its sky, so the bar seems to float over the picture; as it fades they turn back into the paper
-  const sky = [242, 240, 230], tall = matchMedia('(max-aspect-ratio: 4/5)');
+  const sky = [246, 228, 200], tall = matchMedia('(max-aspect-ratio: 4/5)');   // the sky's own top colour: the bar carries it, so the bar and the picture are one
   let skyShown = -1;
   function skyTone(o) {
-    const k = tall.matches ? o : 0;
+    const k = o;
     if (k === skyShown) return;
     skyShown = k;
     const c = paper.map((v, i) => Math.round(v + (sky[i] - v) * k));
