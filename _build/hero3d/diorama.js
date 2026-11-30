@@ -23,6 +23,8 @@ const C = {
   soil: '#543520', soilCut: '#9A4F26',
   leaf: ['#2F3B24', '#3B4A2B', '#485A31', '#34432A'], vein: '#E0A86B',
   twig: '#543520',
+  // the opening's branch: flat shapes, dark brown leaves, cream blossoms, glossy red cherries (the look of our illustration)
+  br: { leaf: ['#4B3223', '#54382A', '#432C1F', '#4B3223'], twig: '#4B3223', petal: '#F1EDE1', berry: '#B8352F', shine: '#F6B8B0' },
   close: ['#2E2617', '#2A2215'],
   mist: '#F6E3C8',
   bird: '#543520',
@@ -522,7 +524,7 @@ export function createDiorama(root, { only, keep = [] } = {}) {
       const veins = [];
       const put = (t, l, wd, a, shade, behind = false) => {
         const [x, y] = along(t), lf = leaf(x, y, l * r, l * wd * r, a, rnd);
-        const p = `<path fill="${C.leaf[shade]}" d="${lf.shape}"/>`;
+        const p = `<path fill="${C.br.leaf[shade]}" d="${lf.shape}"/>`;
         if (behind) back += p; else front += p;
         veins.push(lf.veins);
       };
@@ -550,15 +552,27 @@ export function createDiorama(root, { only, keep = [] } = {}) {
       const twig = curve([...L, ...Rt.reverse()], true);
       // the cluster at the node: three paper cherries round the real one, nearly its size, on short stalks
       const [nx0, ny0] = along(node);
-      for (const [dx, dy, c, rr] of [[-.66, .02, '#8FA041', .4], [.7, -.06, '#D8A23C', .44], [.36, .3, '#D2652F', .46]]) {
-        const fx = nx0 + dx * fr, fy = ny0 + dy * fr, a = rr * fr, b = rr * fr * 1.16;
-        fruit += `<path fill="none" stroke="${C.twig}" stroke-width="${f1(fr * .05)}" stroke-linecap="round" d="M${f1(nx0)} ${f1(ny0)}L${f1(fx)} ${f1(fy - b * .8)}"/>`
+      for (const [dx, dy, c, rr] of [[.74, -.02, C.br.berry, .46]]) {
+        const fx = nx0 + dx * fr, fy = ny0 + dy * fr, a = rr * fr, b = rr * fr * 1.12;
+        fruit += `<path fill="none" stroke="${C.br.twig}" stroke-width="${f1(fr * .05)}" stroke-linecap="round" d="M${f1(nx0)} ${f1(ny0)}L${f1(fx)} ${f1(fy - b * .8)}"/>`
           + `<ellipse fill="${c}" cx="${f1(fx)}" cy="${f1(fy)}" rx="${f1(a)}" ry="${f1(b)}"/>`
-          + `<ellipse fill="#FFF6E6" fill-opacity=".16" cx="${f1(fx - a * .32)}" cy="${f1(fy - b * .34)}" rx="${f1(a * .28)}" ry="${f1(b * .2)}" transform="rotate(-30 ${f1(fx - a * .32)} ${f1(fy - b * .34)})"/>`
-          + `<circle fill="${C.twig}" fill-opacity=".5" cx="${f1(fx)}" cy="${f1(fy + b * .78)}" r="${f1(a * .13)}"/>`;
+          + `<ellipse fill="${C.br.shine}" fill-opacity="1" cx="${f1(fx - a * .34)}" cy="${f1(fy - b * .4)}" rx="${f1(a * .3)}" ry="${f1(b * .17)}" transform="rotate(-28 ${f1(fx - a * .34)} ${f1(fy - b * .4)})"/>`;
       }
-      svgs.branch = `<defs>${shadow('dbr', 8, 10, .34)}</defs><g filter="url(#dbr)">${back}<path fill="${C.twig}" d="${twig}"/>${front}${fruit}</g>`
-        + `<path fill="none" stroke="${C.vein}" stroke-opacity=".8" stroke-width="${f1(Math.max(1, r * .013))}" stroke-linecap="round" d="${veins.join('')}"/>`;
+      // blossoms: five pointed petals round a middle, on short stalks off the twig
+      const blossom = (x, y, sz, rot) => {
+        let d = '';
+        for (let i = 0; i < 5; i++) {
+          const q = rot + i * 72 * Math.PI / 180, c = Math.cos(q), sn = Math.sin(q);
+          const P = (u, v) => `${f1(x + u * c - v * sn)} ${f1(y + u * sn + v * c)}`;
+          d += `M${f1(x)} ${f1(y)}C${P(sz * .22, sz * .28)} ${P(sz * .22, sz * .78)} ${P(0, sz)}C${P(-sz * .22, sz * .78)} ${P(-sz * .22, sz * .28)} ${f1(x)} ${f1(y)}Z`;
+        }
+        return `<path fill="${C.br.petal}" d="${d}"/>`;
+      };
+      const [bx, by] = along(node * .66), [cx2, cy2] = along(node * .36);
+      const stalk = (x0, y0, x1, y1) => `<path fill="none" stroke="${C.br.twig}" stroke-width="${f1(r * .05)}" stroke-linecap="round" d="M${f1(x0)} ${f1(y0)}L${f1(x1)} ${f1(y1)}"/>`;
+      fruit += stalk(bx, by, bx - r * .1, by - r * .8) + blossom(bx - r * .1, by - r * .8, r * .85, -.45)
+             + stalk(cx2, cy2, cx2 + r * .1, cy2 + r * .7) + blossom(cx2 + r * .1, cy2 + r * .7, r * .66, .35);
+      svgs.branch = `<defs>${shadow('dbr', 8, 10, .34)}</defs><g filter="url(#dbr)">${back}<path fill="${C.br.twig}" d="${twig}"/>${front}${fruit}</g>`;
     }
     // close to the eye: big dark leaves at the edges, out of focus (wide screens)
     {
