@@ -1643,3 +1643,17 @@ a.rueck__pin { cursor: pointer; }
 .rueck__badge { background: var(--cream); color: var(--night); }
 .kind__notes { font-size: clamp(1.1rem, 1.4vw, 1.35rem); }
 .org__node--top { width: min(100%, 260px); }
+
+/* phones: the three recipes stand one under the other (no tabs, no cards), the CEO card as wide as the rest */
+@media (max-width: 900px) {
+  .drinks__tabs { display: none; }
+  .drinks__menu { display: grid; grid-template-columns: 1fr; gap: 36px; margin: 36px 0 0; padding: 0; overflow: visible; }
+  .drinks__group, .drinks__group:first-child, .drinks__group:nth-child(2), .drinks__group:nth-child(3), .drinks__group:last-child {
+    flex: none; padding: 0; border: 0; border-radius: 0; background: none; display: grid; grid-template-columns: 56px 1fr; column-gap: 20px; align-items: start; }
+  .drinks__icon { grid-row: 1 / span 2; }
+  .drinks__title { margin-top: 0; }
+  .drinks__list { margin-top: 12px; }
+  .drinks__group[hidden] { display: grid !important; }
+}
+@media (max-width: 700px) { .org__node--top { width: 100%; } }
+@media (max-width: 700px) { .org__tree { padding-bottom: 30px; } .org__tree::after { height: 30px; } }
