@@ -543,14 +543,13 @@ export function createDiorama(root, { only, keep = [] } = {}) {
       const put = (t, l, wd, a, shade, behind = false, bend = .06) => {
         const [x, y] = along(t), lf = flatLeaf(x, y, l * r, l * wd * r, a, bend), [lt, dk] = tone[shade % 3];
         const p = `<path fill="${lt}" d="${lf.lit}"/><path fill="${dk}" d="${lf.shade}"/>`
-          + `<path fill="none" stroke="#8A6650" stroke-opacity=".55" stroke-width="${f1(Math.max(1, r * .018))}" stroke-linecap="round" d="${lf.rib}"/>`;
+;
         if (behind) back += p; else front += p;
       };
       const k = narrow ? .74 : .76;
       // the crown behind the fruit, from the node (none to its upper left, where the cherry's name stands)
       put(node, 3.3 * k, .34, -1.2, 0, true, .05);
       put(node, 2.8 * k, .33, -.75, 1, true, .04);
-      put(node, 2.5 * k, .33, -3.05, 2, true, -.05);
       // pairs along the twig, towards the edge
       put(node * .62, 3.2 * k, .35, -1.45, 1, false, .06);
       put(node * .6, 2.9 * k, .34, 1.2, 0, false, -.06);
@@ -592,15 +591,14 @@ export function createDiorama(root, { only, keep = [] } = {}) {
           const q2 = q + 36 * Math.PI / 180, ex = x - Math.sin(q2) * sz * .34, ey = y + Math.cos(q2) * sz * .34;
           st += `<path stroke="#E7D9B8" stroke-width="${f1(Math.max(.8, sz * .025))}" d="M${f1(x)} ${f1(y)}L${f1(ex)} ${f1(ey)}"/><circle fill="#C9A86A" cx="${f1(ex)}" cy="${f1(ey)}" r="${f1(sz * .045)}"/>`;
         }
-        return `<path fill="#F4F0E4" d="${d}"/><path fill="#E4DCC8" fill-opacity=".7" d="${d}" transform="translate(${f1(sz * .02)} ${f1(sz * .03)})" style="mix-blend-mode:multiply"/>`
-          + `<circle fill="#EFE6CF" cx="${f1(x)}" cy="${f1(y)}" r="${f1(sz * .11)}"/>${st}`;
+        return `<path fill="#F1EDE1" d="${d}"/>`;
       };
       const [bx, by] = along(node * .66), [cx2, cy2] = along(node * .36);
       const stalk = (x0, y0, x1, y1) => `<path fill="none" stroke="#4A2F21" stroke-width="${f1(r * .05)}" stroke-linecap="round" d="M${f1(x0)} ${f1(y0)}L${f1(x1)} ${f1(y1)}"/>`;
       fruit += stalk(bx, by, bx - r * .1, by - r * .8) + blossom(bx - r * .1, by - r * .8, r * .85, -.45)
              + stalk(cx2, cy2, cx2 + r * .1, cy2 + r * .7) + blossom(cx2 + r * .1, cy2 + r * .7, r * .66, .35);
       svgs.branch = `<defs>${shadow('dbr', 8, 10, .34)}</defs><g filter="url(#dbr)">${back}<path fill="#4A2F21" d="${twig}"/>`
-        + `<path fill="none" stroke="#7A5641" stroke-opacity=".6" stroke-width="${f1(r * .02)}" stroke-linecap="round" d="${glint}"/>${front}${fruit}</g>`;
+        + `${front}${fruit}</g>`;
     }
     // close to the eye: big dark leaves at the edges, out of focus (wide screens)
     {

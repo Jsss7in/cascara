@@ -70,13 +70,18 @@
   };
   if (nav && 'ResizeObserver' in window) new ResizeObserver(() => { bar = null; }).observe(nav);
   window.addEventListener('resize', () => { bar = null; });
+  // how far down a section the paper's wave still reaches (the wave at the head of the brown after the shop)
+  const capOf = (el) => { const w = el && el.querySelector(':scope > .intro__wave'); return w ? w.getBoundingClientRect().height * .75 : 0; };
   function paintNav() {
     const { h, mid } = barBox();
     const above = sectionAt(0), below = sectionAt(h);
     // over a fade the bar is a gradient itself, from the colour at its top to the colour at its foot
     const fading = !!(above.dataset.fade || below.dataset.fade);
     // no veil only at the very start, while the drawn landscape fills the window; from the cherry's layers on it is back
-    const over = above === hero && (window.scrollY - hero.offsetTop) < .15 * Math.max(1, hero.offsetHeight - window.innerHeight) ? 'hero' : '';
+    // and no veil while the paper's wave runs under the bar: a straight veil cannot follow a curve, so the wave shows itself
+    const wave = document.querySelector('.intro__wave'), wr = wave && wave.getBoundingClientRect();
+    const overWave = !!wr && wr.bottom > 0 && wr.top < h + 40;
+    const over = (above === hero && (window.scrollY - hero.offsetTop) < .15 * Math.max(1, hero.offsetHeight - window.innerHeight)) || overWave ? 'hero' : '';
     if (nav.dataset.over !== over) nav.dataset.over = over;
     nav.classList.toggle('is-fading', fading);
     if (fading) {
@@ -87,12 +92,13 @@
       return;
     }
     // within one section the veil is a single colour, the one halfway down it
-    const top = colourOf(above, below === above ? h / 2 : 0);
+    let top = colourOf(above, below === above ? h / 2 : 0);
     let under = top, split = h;
     if (below !== above) {
       under = colourOf(below, h);
       split = Math.max(0, spot(below).top);
     }
+
     // Safari colours its status bar from the bar's background colour (not the picture drawn over it), so
     // that colour is whichever section fills most of the bar; a sliver at the top never decides it.
     const main = split <= h * 0.5 ? under : top;

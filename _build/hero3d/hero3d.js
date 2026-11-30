@@ -890,8 +890,9 @@ export function createHero(canvas, { onFrame, photo, plantBox, gentle = false } 
           r.scale.setScalar(lerp(.06, .95, Math.sqrt(rt)));
           r.material.opacity = .7 * (1 - rt);
         }
-      } else { s.half.position.y = 0; s.half.rotation.x = s.half.rotation.z = 0; s.half.scale.setScalar(1); }
+      } else { s.half.position.y = 0; s.half.rotation.x = s.half.rotation.z = 0; s.half.scale.setScalar(1); ripples[s.side > 0 ? 1 : 0].visible = false; }
       s.half.visible = p < .755;
+      if (p >= .755) ripples[s.side > 0 ? 1 : 0].visible = false;   // nor after it (scrolled past quickly)
     }
     stalk.visible = crown.visible = navel.visible = !hasPhoto && explode < .02;
 
