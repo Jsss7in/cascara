@@ -1613,8 +1613,6 @@ a.rueck__pin { cursor: pointer; }
 .shop__tail { display: flow-root; }
 .intro { position: relative; }
 .intro__drip { position: absolute; left: 0; top: -1px; width: 100%; height: clamp(22px, 2.6vw, 34px); fill: var(--paper); pointer-events: none; }
-/* the paper also fades into the brown at the shop's foot, down to the border: no wavy edge, one soft run like the soil above */
-.shop { position: relative; padding-bottom: calc(var(--section) * .45 + clamp(120px, 14vw, 200px)); }
-.shop::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: clamp(220px, 24vw, 340px); pointer-events: none;
-  background: linear-gradient(to bottom, rgba(242, 240, 230, 0) 0, #E3CDAE 28%, #B98A62 55%, #7A4C30 80%, #543520 100%); }
-.intro__drip { display: none; }
+/* the paper ends in one calm wave, and the brown begins under it */
+.shop { padding-bottom: calc(var(--section) * .45); }
+.intro__drip { display: block; height: clamp(26px, 3.2vw, 46px); }

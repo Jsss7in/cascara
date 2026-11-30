@@ -615,7 +615,8 @@ V['RUECKGABE'] = rueckgabe()
 
 # the bar menu now lies between brown sections: no drips (the page turns brown once, at the shop's head)
 V['DRINKS'] = V['DRINKS'].replace('      <!--drips-->\n', '')
-V['INTRO_DRIP'] = f'<svg class="intro__drip" viewBox="0 0 1007 {DRIP_TOP[1]}" preserveAspectRatio="none" aria-hidden="true"><path d="{DRIP_TOP[0]}"/></svg>'
+V['INTRO_DRIP'] = ('<svg class="intro__drip" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true">'
+                   '<path d="M0 0H1440V22C1200 48 960 48 720 24C480 0 240 0 0 26Z"/></svg>')
 
 CHAPTERS = [
  ('shop', 'Sorten', 'Zwei Sorten, zwei Grössen'),
