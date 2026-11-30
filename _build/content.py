@@ -226,8 +226,12 @@ V['HANDLE'] = HANDLE
 # Each picture is saved at 1080 × 1350 (Instagram's 4:5) into assets/instagram/, so the page loads nothing from Instagram.
 # dict(url='https://www.instagram.com/p/…/', img='assets/instagram/….jpg', alt='what the picture shows')
 IG_POSTS = [
- dict(url='https://www.instagram.com/p/DeKD0cnCoG1/', img='assets/instagram/2026-10-06-eroeffnungsfeier.jpg',
-      alt='Plakat: Eröffnungsfeier von Cascarup und Young Enterprise Switzerland, Donnerstag, 29. Oktober 2026, 19 Uhr, Aula Kollegium Gambach'),
+ dict(url='https://www.instagram.com/p/DgTJbqkETo4/', img='assets/instagram/2026-11-28-team.jpg',
+      alt='Das Team von Cascarup: sechs Schülerinnen und Schüler in weissen Polos vor einer Holztür, darüber gross «Team»'),
+ dict(url='https://www.instagram.com/p/Dfx7pB4ES00/', img='assets/instagram/2026-11-15-produktion.jpg',
+      alt='Eine Kiste voller getrockneter Kaffeekirschenschalen, der Cascara, an unserem Produktionstag'),
+ dict(url='https://www.instagram.com/p/DfxpViakTLo/', img='assets/instagram/2026-11-15-eroeffnung.jpg',
+      alt='Eröffnungsveranstaltung: eine Schülerin stellt Becher zum Probieren auf, daneben unsere Sirupflaschen'),
 ]
 
 def ig_feed():

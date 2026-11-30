@@ -1946,3 +1946,6 @@ a.rueck__pin { cursor: pointer; }
   .org__row > .org__node { flex: 0 0 82%; scroll-snap-align: start; }
   .org__frame { width: 100%; }
 }
+/* «Eine Kaffeekirsche, Schicht für Schicht» in the rounded brand face too, like the other lines */
+.hero__beat--apart { font: 500 clamp(2.1rem, 3.3vw, 3.4rem)/1.1 var(--brand); letter-spacing: -.006em; }
+@media (max-width: 900px) { .hero__beat--apart { font-size: clamp(1.7rem, 7.4vw, 2.4rem); } }

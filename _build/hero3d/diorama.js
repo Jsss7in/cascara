@@ -558,8 +558,9 @@ export function createDiorama(root, { only, keep = [] } = {}) {
         put(node * .22, 2.7 * k, .33, 1.5, 1, false, -.05);
       }
       // the young tip: two small leaves
-      put(.97, 1.25 * k, .32, -2.55, 1, false, .04);
-      put(.97, 1.05 * k, .32, -1.85, 0, false, -.04);
+      // the tip: one leaf carrying the twig on, and a smaller one just opening above it
+      put(1, 1.55 * k, .3, -2.78, 1, false, .05);
+      put(.93, .95 * k, .3, -2.05, 0, false, .04);
       const L = [], Rt = [];
       for (let i = 0; i <= 40; i++) {
         const t = i / 40, [x, y] = along(t), [x2, y2] = along(Math.min(1, t + .01)), [x0, y0] = along(Math.max(0, t - .01));
