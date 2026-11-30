@@ -194,6 +194,14 @@
       el.classList.toggle('is-next', el === next);
       if (badge) { badge.textContent = text; badge.hidden = !text; }
     }
+    // the shop's button names the next stand and leads to it
+    const go = document.querySelector('[data-next-stand]');
+    if (go && next) {
+      const day = next.querySelector('.stand__date')?.textContent.trim();
+      const town = [...(next.querySelector('.stand__place')?.childNodes || [])].filter((n) => n.nodeType === 3).pop()?.textContent.trim();
+      go.textContent = `${T('Nächster Markt')}: ${day}${town ? ' · ' + town : ''}`;
+      go.href = '#' + (next.id || 'staende');
+    }
   }
 
   // Stands: the arrows (wide screens) move the strip by one card; they rest at either end.
