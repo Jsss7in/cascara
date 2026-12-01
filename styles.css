@@ -1949,3 +1949,42 @@ a.rueck__pin { cursor: pointer; }
 /* «Eine Kaffeekirsche, Schicht für Schicht» in the rounded brand face too, like the other lines */
 .hero__beat--apart { font: 500 clamp(2.1rem, 3.3vw, 3.4rem)/1.1 var(--brand); letter-spacing: -.006em; }
 @media (max-width: 900px) { .hero__beat--apart { font-size: clamp(1.7rem, 7.4vw, 2.4rem); } }
+
+/* ---- phone polish, 1 December night: no cut shadows, one rhythm between the brown sections, no stray hairline ---- */
+.team__inner { border-top: 0; }
+@media (max-width: 900px) {
+  /* the swiped rows clip vertically too: shadows short enough to end inside their room, so no edge appears below */
+  .drinks__group, .drinks__group:first-child, .drinks__group:nth-child(2), .drinks__group:nth-child(3), .drinks__group:last-child,
+  .rueck__steps .stand.rueck__step, .rueck__steps .stand.rueck__step:nth-child(n+3) {
+    box-shadow: 0 12px 22px -14px rgba(10, 4, 1, .6), inset 0 0 0 1px rgba(84, 53, 32, .08); }
+  .org__body { box-shadow: 0 12px 22px -14px rgba(10, 4, 1, .6); }
+  .drinks__menu, .stands__list.rueck__steps, .org__row { padding-bottom: 32px; }
+  /* one rhythm: every brown section ends with the same room, the next begins with none of its own */
+  .drinks { padding-bottom: 72px; }
+  .split { padding-bottom: 72px; }
+  .stands { padding-bottom: 72px; }
+  .stands__inner { padding-top: 0; }
+  .stands.rueck { padding-bottom: 72px; }
+  .rueck + .team .team__inner, .team__inner { padding-top: 0; }
+  .team { padding-bottom: 72px; }
+  .drinks { padding-top: 0; }
+  /* the paper's wave: room enough beneath it before the headline */
+  .intro { padding-top: calc(var(--section) * .55 + 28px); padding-bottom: 72px; }
+  /* the shop's foot: an even step down to «Zutaten und Hinweise» and on to the wave */
+  .shop { padding-bottom: 56px; }
+  .shop__facts { margin-top: 24px; }
+}
+@media (max-width: 900px) {
+  .intro { padding-bottom: 96px; }
+  .split { padding-bottom: 96px; }
+  .drinks { padding-bottom: 44px; }
+  .team { padding-bottom: 44px; }
+  .shop { padding-bottom: 40px; }
+}
+
+/* the soil under the shop's picture begins in the picture's own soil colour, so there is no step at its foot */
+.shop__stage { --soil: #3E261A; }
+.shop__ground { background: linear-gradient(to bottom, #3E261A 0, #49301F clamp(60px, 8vw, 120px), #543520 clamp(140px, 16vw, 240px), #543520 calc(100% - clamp(240px, 24vw, 360px)), #603A22 calc(100% - clamp(205px, 20.5vw, 308px)),
+  #7A4A2D calc(100% - clamp(168px, 17vw, 254px)), #9A6843 calc(100% - clamp(132px, 13.4vw, 200px)), #BA8D66 calc(100% - clamp(98px, 10vw, 148px)),
+  #D4B18E calc(100% - clamp(66px, 6.8vw, 100px)), #E6D3BA calc(100% - clamp(36px, 3.8vw, 56px)), #EFE8DA calc(100% - clamp(14px, 1.4vw, 22px)), var(--paper) 100%); }
+@media (max-width: 900px) { .shop { padding-top: 20px; } }
