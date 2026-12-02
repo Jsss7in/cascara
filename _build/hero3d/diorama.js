@@ -227,6 +227,14 @@ function cloud(x, y, w) {
 // at rest the cherry is this much smaller than in the story (page: data-box); the camera grows it as the story starts
 const FRUIT_AT_REST = .74;
 
+// On wide screens the opening is Justin's picture of December 2026, as drawn layers (vorlage.js; the traced land and
+// branch are files of their own, fetched once): the sky, the sun and the clouds, the land with its plantation and the
+// leaves in front, filling the screen as the picture would; the branch hung on the real cherry, at its size.
+import { TPL, SKY, CLOUDS, BIRDS } from './vorlage.js';
+let picture = null;
+const pictureLayers = () => picture || (picture = Promise.all(['land', 'branch'].map((n) =>
+  fetch(`/assets/hero/v-${n}.svg`).then((r) => r.text()).then((t) => t.slice(t.indexOf('>') + 1, t.lastIndexOf('</svg>'))))));
+
 // the layers, back to front: depth (lean with the pointer), and where each flies on the first scroll (share of the
 // width, of the height, growth) – on phones the camera flies into the scene instead (flyNarrow)
 const LAYERS = [
@@ -323,6 +331,35 @@ export function createDiorama(root, { only, keep = [] } = {}) {
     const rnd = seeded(1712);
     const shadow = (id, dy, blur, o) => `<filter id="${id}" x="-10%" y="-30%" width="120%" height="170%"><feDropShadow dx="0" dy="${dy}" stdDeviation="${blur}" flood-color="rgb(${C.ink})" flood-opacity="${o}"/></filter>`;
     const svgs = {};
+    if (!narrow) {
+      // the picture, covering the screen; its branch at the real cherry's size, its cherry under the real one
+      const u = Math.max(W / TPL.w, H / TPL.h), ox = (W - TPL.w * u) / 2, oy = (H - TPL.h * u) / 2;
+      const ub = fr / TPL.cherry.rx, bx = cx - TPL.cherry.x * ub, by = cy - TPL.cherry.y * ub;
+      svgs.sky = `<g transform="translate(${f1(ox)} ${f1(oy)}) scale(${u.toFixed(5)})">${SKY}</g>`;
+      CLOUDS.forEach((c, i) => {
+        const [x0, y0, x1, y1] = c.box, pad = 6;
+        piece(byId.sky, 'dio__cloud', ox + (x0 - pad) * u, oy + (y0 - pad) * u, (x1 - x0 + 2 * pad) * u, (y1 - y0 + 2 * pad) * u,
+          `<defs><linearGradient id="vc${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.top}"/><stop offset="1" stop-color="${c.bot}"/></linearGradient></defs>`
+          + `<path transform="scale(${(u * .25).toFixed(5)})" fill="url(#vc${i})" d="${c.d}"/>`,
+          `--drift:${f1((i % 2 ? -1 : 1) * 26 * u)}px;--dur:${28 + i * 6}s;--delay:${-i * 7}s`);
+      });
+      // the two birds where the picture has them, gliding off slowly to the upper left, wings beating
+      BIRDS.forEach((b, i) => {
+        const w = b.w * u, h = w * .5;
+        piece(byId.sky, 'dio__bird', ox + b.x * u - w / 2, oy + b.y * u - h / 2, w, h,
+          `<path fill="none" stroke="#5A3A28" stroke-width="${f1(Math.max(1.3, 2.2 * u))}" stroke-linecap="round" stroke-linejoin="round" d="M${f1(w * .03)} ${f1(h * .62)}Q${f1(w * .27)} ${f1(h * .05)} ${f1(w * .5)} ${f1(h * .6)}Q${f1(w * .73)} ${f1(h * .05)} ${f1(w * .97)} ${f1(h * .62)}"/>`,
+          `--fly:${f1(-W * .42)}px;--rise:${f1(-H * (.1 + i * .03))}px;--dur:${38 + i * 5}s;--delay:${f1(-1.4 - i * .4)}s;--flap:${f1(.6 + i * .08)}s`);
+      });
+      for (const L of layers) L.wrap.style.transformOrigin = '';
+      const g = ++gen;
+      pictureLayers().then(([land, branch]) => {
+        if (g !== gen) return;
+        svgs.mid = `<g transform="translate(${f1(ox)} ${f1(oy)}) scale(${(u / 2).toFixed(5)})">${land}</g>`;
+        svgs.branch = `<g transform="translate(${f1(bx)} ${f1(by)}) scale(${(ub / 2).toFixed(5)})">${branch}</g>`;
+        return paintAll(svgs, W, H, g, false);
+      }).then(() => markDrawn(), () => markDrawn());
+      return;
+    }
     // the land runs to the foot of the page
     const floor = H + 20;
     const clear = copy ? copy.bottom + 34 : H * .7;           // on wide screens the land stays below the words
@@ -631,7 +668,7 @@ export function createDiorama(root, { only, keep = [] } = {}) {
       return { x, y, w: Math.min(W, (x1 + 1) * q + margin) - x, h: Math.min(H, (y1 + 1) * q + margin) - y };
     } catch { return { x: 0, y: 0, w: W, h: H }; }
   }
-  async function paintAll(svgs, W, H, g) {
+  async function paintAll(svgs, W, H, g, grain = true) {
     const dpr = window.devicePixelRatio || 1;
     await Promise.all(layers.map(async (L) => {
       const inner = shown(L.id) ? svgs[L.id] || '' : '', c = L.paint, k = sharp(L.id, dpr);
@@ -654,7 +691,7 @@ export function createDiorama(root, { only, keep = [] } = {}) {
         if (L.id === 'branch') c.style.transformOrigin = `${W - b.x}px ${H * .45 - b.y}px`;
         const ctx = c.getContext('2d');
         ctx.drawImage(img, -b.x * k, -b.y * k, W * k, H * k);
-        if (L.id !== 'branch') grainOn(ctx, c.width, c.height);
+        if (grain && L.id !== 'branch') grainOn(ctx, c.width, c.height);
         c.style.display = ''; L.svg.style.display = 'none';
       } catch {
         // this browser cannot paint the drawing into a canvas: it goes in as a drawing

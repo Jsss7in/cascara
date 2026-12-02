@@ -408,7 +408,7 @@ html.has-menu, html.has-menu body { overflow: hidden; }
 .dio__bird { opacity: 0; animation: dio-fly var(--dur, 26s) linear var(--delay, 0s) infinite; }
 @keyframes dio-fly { 0% { opacity: 0; transform: translate3d(0, 0, 0); } 6%, 90% { opacity: 1; } 100% { opacity: 0; transform: translate3d(var(--fly), var(--rise), 0); } }
 .dio__bird svg { transform-origin: 50% 70%; animation: dio-flap var(--flap, .6s) ease-in-out infinite alternate; }
-@keyframes dio-flap { to { transform: scaleY(.25); } }
+@keyframes dio-flap { to { transform: scaleY(.45); } }
 .dio__halo { animation: dio-breathe 7s ease-in-out infinite alternate; }
 .dio__farmer { left: 0; top: 0; will-change: transform; }
 .dio__farmer svg { transform: scaleX(var(--face, 1)); }
