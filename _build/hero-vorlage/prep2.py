@@ -62,9 +62,35 @@ upper=fill&(yy<crest[None,:].repeat(H,0))
 ins=upper&(d<sr); outs=upper&(d>=sr)
 out[ins]=sunfit(ins); out[outs]=skyfit(outs)
 # soft sun rim where the fill meets it
-low=(fill&~upper).astype(np.uint8)*255
+lowm=(fill&~upper)
+# under the branch the land is mirrored in from its left in every row (stripes and trees carry on), not smeared
+lowm=ndi.binary_dilation(lowm,iterations=3)&(yy>=crest[None,:].repeat(H,0)-2)
+for y in range(H):
+    row=lowm[y]
+    if not row.any(): continue
+    xs=np.where(row)[0]
+    runs=np.split(xs,np.where(np.diff(xs)>1)[0]+1)
+    for rr in runs:
+        x0,x1=rr[0],rr[-1]
+        for x in range(x0,x1+1):
+            sx=x0-1-(x-x0)
+            if sx<0: sx=x1+1+(x-x0)
+            sx=min(max(sx,0),W-1)
+            out[y,x]=out[y,sx]
 o8=np.clip(out,0,255).astype(np.uint8)
-o8=cv2.inpaint(o8,low,7,cv2.INPAINT_TELEA)
+# soften the seams a little
+seam=ndi.binary_dilation(lowm,iterations=5)&~ndi.binary_erosion(lowm,iterations=5)
+bl=cv2.GaussianBlur(o8,(9,9),2.5); o8[seam]=bl[seam]
+# stray specks left in the sky
+l8=o8.astype(np.float32)@[.299,.587,.114]
+sp=(l8<236)&(yy<crest[None,:].repeat(H,0)-8)&~cloudish
+sp=ndi.binary_dilation(sp,iterations=2)
+lab3,n3=ndi.label(sp); s3=ndi.sum(sp,lab3,range(1,n3+1))
+sm=np.isin(lab3,[i+1 for i,v in enumerate(s3) if v<400])
+fx_=np.clip(np.where((d<sr)[...,None],sunfit(np.ones_like(sm))[:,None].reshape(H,W,3) if False else 0,0),0,255)
+ins2=sm&(d<sr); outs2=sm&(d>=sr)
+if ins2.any(): o8[ins2]=np.clip(sunfit(ins2),0,255).astype(np.uint8)
+if outs2.any(): o8[outs2]=np.clip(skyfit(outs2),0,255).astype(np.uint8)
 Image.fromarray(o8).save('bg-clean.png')
 alpha=(M*255).astype(np.uint8)
 Image.fromarray(np.dstack([np.clip(plate,0,255).astype(np.uint8),alpha]),'RGBA').save('branch.png')
