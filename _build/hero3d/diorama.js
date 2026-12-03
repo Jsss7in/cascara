@@ -617,34 +617,56 @@ export function createDiorama(root, { only, keep = [] } = {}) {
       spots.forEach(([x, y, len, wid, a], i) => { d += `<path fill="${C.close[i % 2]}" d="${leaf(x, y, len * r, wid * r, a, rr).shape}"/>`; });
       svgs.close = d ? `<defs><filter id="dclose" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${f1(Math.max(2, r * .025))}"/><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="rgb(${C.ink})" flood-opacity=".35"/></filter></defs><g filter="url(#dclose)">${d}</g>` : '';
     }
-    if (!narrow) {
-      // Wide screens: the picture behind, the drawn branch in front. Of all that was laid out above only the branch
-      // stays (its own leaves, blossoms and paper cherry, hung on the real cherry); the rest is the picture: the sky,
-      // the sun and the clouds, the land with its plantation and the leaves in front, covering the screen.
+    {
+      // The picture behind, the drawn branch in front. Of all that was laid out above only the branch stays (its own
+      // leaves, blossoms and paper cherry, hung on the real cherry); the rest is Justin's picture. Wide screens: the
+      // sky, the sun, the clouds and the land cover the screen as the picture would. Phones (upright): the picture
+      // would be cut to a sliver, so its parts are set anew: the sun behind the cherry, a cloud on either side, the
+      // birds above, and the land across the foot of the screen, its farm and plantation in view.
       for (const L of layers) if (L.id !== 'branch') { L.fx.innerHTML = ''; L.back.innerHTML = ''; }
       fades = fades.filter((el) => el.isConnected);
       heaps = []; walker = null; walker2 = null;
-      const u = Math.max(W / TPL.w, H / TPL.h), ox = (W - TPL.w * u) / 2, oy = (H - TPL.h * u) / 2;
-      const pic = { sky: `<g transform="translate(${f1(ox)} ${f1(oy)}) scale(${u.toFixed(5)})">${SKY}</g>`, branch: svgs.branch };
-      CLOUDS.forEach((c, i) => {
+      const sky0 = '<rect x="-99999" y="-99999" width="199999" height="199999" fill="#FCF0E2"/>';
+      let skyG, land, clouds, birds;
+      if (!narrow) {
+        const u = Math.max(W / TPL.w, H / TPL.h), ox = (W - TPL.w * u) / 2, oy = (H - TPL.h * u) / 2;
+        skyG = [ox, oy, u]; land = [ox, oy, u];
+        clouds = CLOUDS.map((c) => [c, ox + (c.box[0] - 6) * u, oy + (c.box[1] - 6) * u, u]);
+        birds = BIRDS.map((b) => [ox + b.x * u, oy + b.y * u, b.w * u]);
+      } else {
+        // the sun as wide as half the screen, behind the cherry, its rim in view
+        const us = W * .5 / 238, sxx = cx + r * .15, syy = cy - ry * .2;
+        skyG = [sxx - 908 * us, syy - 289 * us, us];
+        // the land: its foot at the screen's foot, high enough for a third of the screen, the farm right of the middle
+        const ul = Math.max(H * .36 / 274, W * 1.6 / TPL.w);
+        land = [W * .64 - 985 * ul, H - TPL.h * ul, ul];
+        const uc = W / 520;
+        const at = (i, x, y) => { const c = CLOUDS[i]; return [c, x - (c.box[2] - c.box[0]) * uc / 2, y, uc]; };
+        // never over the words: below the copy's foot
+        const below = (y, by) => Math.max(y, (copy ? copy.bottom : 0) + by);
+        clouds = [at(1, W * .8, below(cy - ry * 2.2, 26)), at(3, W * .14, below(cy - ry * 2.45, 10))];
+        birds = [[W * .62, below(cy - ry * 2.05, 30), 38 * uc * 1.15], [W * .53, below(cy - ry * 1.72, 52), 40 * uc * 1.15]];
+      }
+      const pic = { sky: sky0 + `<g transform="translate(${f1(skyG[0])} ${f1(skyG[1])}) scale(${skyG[2].toFixed(5)})">${SKY}</g>`, branch: svgs.branch };
+      clouds.forEach(([c, x, y, u], i) => {
         const [x0, y0, x1, y1] = c.box, pad = 6;
-        piece(byId.sky, 'dio__cloud', ox + (x0 - pad) * u, oy + (y0 - pad) * u, (x1 - x0 + 2 * pad) * u, (y1 - y0 + 2 * pad) * u,
+        piece(byId.sky, 'dio__cloud', x, y, (x1 - x0 + 2 * pad) * u, (y1 - y0 + 2 * pad) * u,
           `<defs><linearGradient id="vc${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.top}"/><stop offset="1" stop-color="${c.bot}"/></linearGradient></defs>`
           + `<path transform="scale(${(u * .25).toFixed(5)})" fill="url(#vc${i})" d="${c.d}"/>`,
           `--drift:${f1((i % 2 ? -1 : 1) * 26 * u)}px;--dur:${28 + i * 6}s;--delay:${-i * 7}s`);
       });
       // the two birds where the picture has them, gliding off slowly to the upper left, wings beating
-      BIRDS.forEach((b, i) => {
-        const w = b.w * u, h = w * .5;
-        piece(byId.sky, 'dio__bird', ox + b.x * u - w / 2, oy + b.y * u - h / 2, w, h,
-          `<path fill="none" stroke="#5A3A28" stroke-width="${f1(Math.max(1.3, 2.2 * u))}" stroke-linecap="round" stroke-linejoin="round" d="M${f1(w * .03)} ${f1(h * .62)}Q${f1(w * .27)} ${f1(h * .05)} ${f1(w * .5)} ${f1(h * .6)}Q${f1(w * .73)} ${f1(h * .05)} ${f1(w * .97)} ${f1(h * .62)}"/>`,
-          `--fly:${f1(-W * .42)}px;--rise:${f1(-H * (.1 + i * .03))}px;--dur:${38 + i * 5}s;--delay:${f1(-1.4 - i * .4)}s;--flap:${f1(.6 + i * .08)}s`);
+      birds.forEach(([bx_, by_, w], i) => {
+        const h = w * .5;
+        piece(byId.sky, 'dio__bird', bx_ - w / 2, by_ - h / 2, w, h,
+          `<path fill="none" stroke="#5A3A28" stroke-width="${f1(Math.max(1.3, w * .058))}" stroke-linecap="round" stroke-linejoin="round" d="M${f1(w * .03)} ${f1(h * .62)}Q${f1(w * .27)} ${f1(h * .05)} ${f1(w * .5)} ${f1(h * .6)}Q${f1(w * .73)} ${f1(h * .05)} ${f1(w * .97)} ${f1(h * .62)}"/>`,
+          `--fly:${f1(-W * (narrow ? .7 : .42))}px;--rise:${f1(narrow ? H * .015 * (i + 1) : -H * (.1 + i * .03))}px;--dur:${38 + i * 5}s;--delay:${f1(-1.4 - i * .4)}s;--flap:${f1(.6 + i * .08)}s`);
       });
-      for (const L of layers) L.wrap.style.transformOrigin = '';
+      for (const L of layers) L.wrap.style.transformOrigin = narrow ? `${f1(cx)}px ${f1(cy)}px` : '';
       const g = ++gen;
-      pictureLayers().then(([land]) => {
+      pictureLayers().then(([landSvg]) => {
         if (g !== gen) return;
-        pic.mid = `<g transform="translate(${f1(ox)} ${f1(oy)}) scale(${(u / 2).toFixed(5)})">${land}</g>`;
+        pic.mid = `<g transform="translate(${f1(land[0])} ${f1(land[1])}) scale(${(land[2] / 2).toFixed(5)})">${landSvg}</g>`;
         return paintAll(pic, W, H, g, false);
       }).then(() => markDrawn(), () => markDrawn());
       return;
