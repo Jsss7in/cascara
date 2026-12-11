@@ -262,11 +262,11 @@ PRODUCTS = [
  dict(id='original', name='Original', tag='Die pure Cascara',
       text='Die pure Cascara aus der Schale der Kaffeekirsche. Mit Wasser verdünnt, im Kaffee oder in Drinks.',
       notes=['Fruchtig', 'Honig', 'Melisse', 'Rosinen'],
-      sizes=[(200, 8.95), (500, 13.95)]),
+      sizes=[(200, 7.95), (500, 12.95)]),
  dict(id='cozy-spice', name='Cozy Spice', tag='Zimt · Sternanis',
       text='Unsere Cascara, mit Zimt und Sternanis aufgekocht. Inspiriert vom Gifferstee aus unserer Region.',
       notes=['Zimt', 'Sternanis', 'Warm'],
-      sizes=[(200, 9.95), (500, 14.95)]),
+      sizes=[(200, 8.95), (500, 13.95)]),
 ]
 BOTTLE_NAME = {200: 'Taschenflasche', 500: 'Flasche'}
 # the bottles cut out for the table in the shop's picture (_build/bottle/mockup.py): width × height in pixels
