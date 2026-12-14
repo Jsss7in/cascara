@@ -1,6 +1,6 @@
 <!doctype html>
-<!-- The shop's picture: close on a coffee field at dusk, in the opening's paper style (the same palette, shapes and
-     grain as hero3d/diorama.js, but its own scene): rows of shrubs, a farmhouse with its drying beds, the farmer
+<!-- The shop's picture: close on a coffee field by day, in the cream and sepia of the opening's picture (the shapes and
+     grain of hero3d/diorama.js, its own palette below, and its own scene): rows of shrubs, a farmhouse with its drying beds, the farmer
      and a second worker among the rows (both laid over the picture by the page, so they can walk), and in front a
      wooden table with a little heap of cascara on the left and cinnamon and star anise on the right – the bottles
      stand between them on the page. render.mjs turns it into assets/shop/feld-<w>.webp (?w=…&h=…&k=device pixels). -->
@@ -8,8 +8,8 @@
 <head>
   <meta charset="utf-8">
   <style>
-    html, body { margin: 0; background: #E6D3B7; }
-    #scene { position: relative; overflow: hidden; background: #E6D3B7; }
+    html, body { margin: 0; background: #FCF0E2; }
+    #scene { position: relative; overflow: hidden; background: #FCF0E2; }
     #scene canvas { position: absolute; left: 0; top: 0; }
   </style>
 </head>
@@ -21,6 +21,19 @@
     // stands on the ground and the soil runs on, behind the cards on the page
     const q = new URLSearchParams(location.search), W = +q.get('w') || 1360, H = +q.get('h') || 560, K = +q.get('k') || 2;
     const HT = Math.round(H * 1.16);
+    // the opening's picture (cascara-quellen/hero-vorlage-2026-12) in colours: a cream sky, a pale sun, the land in
+    // sepia from near white to the brown of the branch; only the cherries are red. diorama.js draws with the palette
+    // it exports, so this page (and only this page) sets it anew before anything is drawn.
+    Object.assign(C, {
+      cloudTop: '#FAEDDC', cloudLow: '#F5E1CB',
+      ridge: ['#F4DFC8', '#EDD0B3', '#E6C29E', '#D9AC86', '#C4936C', '#A97850'],
+      cut: ['#F3DCC4', '#EBCBAC', '#D9AE8A', '#C99C76', '#B5845D', '#996A45'],
+      row: ['#B08059', '#8E6140', '#6E4730'],
+      tree: ['#CDA584', '#B98D6B', '#A27653'],
+      berry: '#B8352F', berryDark: '#9C2A24',
+      roof: '#C08A64', wall: '#FBF1E3', window: '#E3C19C', door: '#7A5238',
+      soil: '#5E3C28', leaf: ['#4B3223', '#5A3A28', '#6A4630', '#54382A'], vein: '#C99C76', twig: '#4B3223',
+    });
     const scene = document.getElementById('scene'); scene.style.width = `${W}px`; scene.style.height = `${HT}px`;
     const rnd = seeded(23);
     // a line of ground across the picture, rolling gently
@@ -47,16 +60,14 @@
       return t;
     };
 
-    // the sky: the evening glow, the sun low on the right behind the hills, a few clouds
+    // the sky: cream, a shade warmer towards the land; the sun a pale disc low on the right behind the hills, as the
+    // opening's sun is (no glow, a soft rim)
     const sx = W * .5 + Math.min(W * .26, H * .62), sy = H * .44, R = H * .2;
     L.sky = `<defs>
-        <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9D0AF"/><stop offset=".6" stop-color="#F0C596"/><stop offset="1" stop-color="#EDB27A"/></linearGradient>
-        <radialGradient id="gl" cx="${f1(sx)}" cy="${f1(sy)}" r="${f1(H * .9)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${C.glow[0]}" stop-opacity=".95"/><stop offset=".35" stop-color="${C.glow[1]}" stop-opacity=".55"/><stop offset="1" stop-color="${C.glow[2]}" stop-opacity="0"/></radialGradient>
-        <radialGradient id="sn" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#FCEFD2"/><stop offset=".45" stop-color="#F6D7A2"/><stop offset="1" stop-color="#ECB077"/></radialGradient>
-        <linearGradient id="cl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.cloudTop}"/><stop offset="1" stop-color="${C.cloudLow}"/></linearGradient>
-        <filter id="sb"><feGaussianBlur stdDeviation="${f1(R * .02)}"/></filter></defs>
-      <rect width="${W}" height="${HT}" fill="url(#sk)"/><rect width="${W}" height="${HT}" fill="url(#gl)"/>
-      <circle cx="${f1(sx)}" cy="${f1(sy)}" r="${f1(R * 1.3)}" fill="#F8E2B6" opacity=".35"/>
+        <linearGradient id="sk" x1="0" y1="0" x2="0" y2="${f1(H * .6)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FCF0E2"/><stop offset="1" stop-color="#FAEBD9"/></linearGradient>
+        <linearGradient id="sn" x1="0" y1="${f1(sy - R)}" x2="0" y2="${f1(sy + R)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F8E7D3"/><stop offset="1" stop-color="#F6E0C8"/></linearGradient>
+        <filter id="sb"><feGaussianBlur stdDeviation="${f1(R * .012)}"/></filter></defs>
+      <rect width="${W}" height="${HT}" fill="url(#sk)"/>
       <path filter="url(#sb)" fill="url(#sn)" d="${disc(sx, sy, R)}"/>
 `;
     const tall = W / H < 1.6;          // a phone's near square picture: its clouds a little lower, clear of the soft top
@@ -71,7 +82,7 @@
     for (let i = 0; i < 9; i++) { const x = W * (.04 + i * .12 + rnd() * .04); trees += shadeTree(x, crestAt(f1c, x) + H * .004, H * (.016 + rnd() * .006)); }
     L.far = `<defs>${shadow('s1', H * .004, H * .006, .18)}</defs><g filter="url(#s1)">${band(f0, C.ridge[0])}${band(f1c, C.ridge[1])}<path fill="${C.tree[0]}" d="${trees}"/></g>`;
 
-    // the farm on its hill: the house with its lit window, the beds where the cherries dry, shade trees round it
+    // the farm on its hill: the house, the beds where the cherries dry, shade trees round it
     const m0 = ground(H * .585, H * .022, .4);
     const fx = W * .5 - Math.min(W * .3, H * .74), fs = H * .07, F = farm(fx, crestAt(m0, fx) + H * .02, fs);
     let terr = '';
@@ -81,10 +92,9 @@
     // the heap on the farm's hill: on wide screens left of the house (the man walks right of it, and would seem to wade
     // through it); a phone's narrow picture has three heaps without it, and the farmer walks where it would lie
     const heapX = fx - fs * 3.3, hillHeap = W / H >= 1.6;
-    L.mid = `<defs>${shadow('s2', H * .005, H * .007, .22)}<radialGradient id="wg"><stop offset="0" stop-color="${C.window}" stop-opacity=".8"/><stop offset="1" stop-color="${C.window}" stop-opacity="0"/></radialGradient></defs>
+    L.mid = `<defs>${shadow('s2', H * .005, H * .007, .22)}</defs>
       <g filter="url(#s2)">${band(m0, C.ridge[2])}${terr}<path fill="${C.tree[1]}" d="${mtrees}"/>
       <path fill="${C.wall}" d="${F.wall}"/><path fill="${C.roof}" d="${F.roof}"/><path fill="${C.door}" d="${F.door}"/><path fill="${C.window}" d="${F.win}"/>
-      <circle cx="${f1(F.glow[0])}" cy="${f1(F.glow[1])}" r="${f1(F.glow[2])}" fill="url(#wg)"/>
       <path fill="${C.tree[2]}" d="${F.beds}"/><path fill="${C.berry}" d="${F.cherries}"/>
       ${hillHeap ? cascaraHeap(heapX, crestAt(m0, heapX) + H * .022, fs * 1.5, fs * .55, 40, fs * .1) : ''}</g>`;
 
@@ -105,6 +115,7 @@
     // as he walks; the other arm holds the sack, hidden behind him). He is drawn facing left: he rests at the near end
     // of his stretch, so without motion he still stands in the picture, and sets off to the left from there.
     const wk = worker(H * .09);
+    wk.svg = wk.svg.replaceAll('#4B4127', '#5A3A28').replaceAll('#6A5C3A', '#8E6140').replaceAll('#55492B', '#6E4730');   // his olive cap and trousers in the picture's browns
     // his stretch (centres): on wide screens between the farm and the Original; on a phone, where the farm stands
     // close to the bottle, from just outside the picture's left edge up to the farm, and back out
     const farmL = fx - fs * 1.05, farmR = fx + fs * 1.05, bottleL = W * (.5 - (tall ? .14 : .075)) - HT * .347 * 212 / 469 / 2;

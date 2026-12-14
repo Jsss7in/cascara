@@ -400,7 +400,7 @@ def shop():
         '      </div>\n'
         f'      <div class="shop__stage" data-shop-stage data-pause-away style="--foot:{100 * foot:.2f}%">\n'
         '        <picture><source media="(max-width: 700px)" srcset="assets/shop/feld-390.webp" width="390" height="394">'
-        '<img class="shop__field" src="assets/shop/feld-1360.webp" width="1360" height="650" alt="Ein Holztisch auf der Kaffeeplantage in der Abendsonne" loading="lazy" decoding="async"></picture>\n'
+        '<img class="shop__field" src="assets/shop/feld-1360.webp" width="1360" height="650" alt="Ein Holztisch auf der Kaffeeplantage unter hellem Himmel" loading="lazy" decoding="async"></picture>\n'
         + wide + '\n' + narrow + '\n' + '\n'.join(stand) + '\n      </div>\n'
         '      <div class="shop__ground">\n'
         '        <div class="shop__grid">\n' + '\n'.join(cards) + '\n        </div>\n'
