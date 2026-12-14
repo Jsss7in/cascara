@@ -2058,3 +2058,58 @@ a.rueck__pin { cursor: pointer; }
 .menu__b--4 { left: 132px; bottom: 0; height: 86px; }
 /* leaning out of the menu button */
 .menu-btn__bottle { left: 12px; height: 56px; }
+
+/* ---- the menu on phones in the opening's picture (December 2026): a cream sheet like its sky, the chapters in brown,
+   at its foot the pale sun over sepia hills and our four bottles; no more drips from the old label ---- */
+.menu { --m-esp: #543520; --m-rust: #B5602F; --m-cream: #FBF1E4; --m-ink: #543520; background: #FBF1E4; color: var(--ink);
+  box-shadow: inset 0 0 0 1px rgba(84, 53, 32, .1), 0 30px 60px -24px rgba(84, 53, 32, .55); }
+.menu::backdrop { background: rgba(84, 53, 32, .36); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.menu__head { height: 68px; padding: 10px 14px 0 22px; background: none; }
+.menu__home { color: var(--terra); }
+.menu__logo { fill: var(--terra); }
+.menu__close { border-color: rgba(84, 53, 32, .22); background: rgba(255, 252, 246, .7); }
+.menu__close i::before, .menu__close i::after { background: var(--ink); }
+.menu__list { padding: 6px 22px 4px; }
+.menu__list a { align-items: center; border-bottom: 1px solid rgba(84, 53, 32, .12); }
+.menu__list span { color: var(--ink); }
+.menu__list small { font: 400 .875rem/1.2 var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--terra-ink); opacity: 1; }
+.menu__return small { padding: 7px 12px 6px; background: var(--night); color: #FBF1E4; }
+.menu[open] .menu__list li { animation: menu-row .5s var(--ease) both; animation-delay: calc(.04s * var(--i, 0) + .06s); }
+.menu__list li:nth-child(2) { --i: 1; } .menu__list li:nth-child(3) { --i: 2; } .menu__list li:nth-child(4) { --i: 3; }
+.menu__list li:nth-child(5) { --i: 4; } .menu__list li:nth-child(6) { --i: 5; } .menu__list li:nth-child(7) { --i: 6; }
+@keyframes menu-row { from { opacity: 0; transform: translate3d(0, 10px, 0); } }
+.menu__foot { min-height: 196px; padding: 0 20px 22px 196px; background: none; }
+.menu__land { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; }
+.menu__shelf { left: 18px; bottom: 16px; width: 164px; height: 110px; }
+.menu__floor { left: -6px; right: -6px; bottom: -8px; height: 16px; background: radial-gradient(closest-side, rgba(84, 53, 32, .34), rgba(84, 53, 32, 0)); }
+.menu__reach { position: relative; min-height: 174px; gap: 4px; }
+.menu .lang--menu { background: rgba(255, 252, 246, .72); box-shadow: inset 0 0 0 1px rgba(84, 53, 32, .1); }
+.menu__mail { font: 400 1rem/1.2 var(--label); letter-spacing: .08em; text-transform: uppercase; text-decoration: none; padding: 6px 0 2px; }
+@media (max-height: 700px) {
+  .menu__head { height: 60px; }
+  .menu__foot { min-height: 160px; padding-left: 160px; padding-bottom: 14px; }
+  .menu__reach { min-height: 146px; }
+  .menu__shelf { bottom: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .menu[open] .menu__list li { animation: none; } }
+
+/* ---- one set of type (December 2026): three faces, each with its job ----
+   DynaPuff (--brand): the name, headlines and the names of things. Bebas Neue (--label): everything small and set in
+   capitals – labels, buttons, tabs, dates, sizes and prices on buttons, links in bars. Arial (--sans): running text.
+   Erica One (--accent) is no longer used on the pages: beside DynaPuff it read as a fourth, different headline face. */
+:root { --accent: var(--brand); }
+.hero__find span, .hero__beat--apart, .drinks__list h4, .stand__date, .stand__date time, .legal h2 { font-family: var(--brand); font-weight: 600; }
+.hero__find span { font-size: clamp(1.375rem, 2.1vw, 2rem); }
+.stand__date { font-size: clamp(1.75rem, 2.4vw, 2.375rem); }
+.stand__title { font-family: var(--brand); font-weight: 600; letter-spacing: 0; }
+.lang a, .shop__cta-town, .product__ml, .product__each, .drinks__tab, .stand__links a, .rueck__town, .footer__nav a, .footer__social span {
+  font-family: var(--label); font-weight: 400; text-transform: uppercase; letter-spacing: .08em; }
+.lang a { font-size: .9375rem; letter-spacing: .1em; }
+.shop__cta-town { font-size: 1.125rem; color: var(--terra-ink); }
+.product__ml { font-size: 1.25rem; }
+.product__each { font-size: 1rem; letter-spacing: .06em; }
+.drinks__tab { font-size: 1.25rem; }
+.stand__links a { font-size: 1rem; }
+.rueck__town { letter-spacing: .14em; }
+.footer__nav a { font-size: 1.125rem; }
+.footer__social span { font-size: 1.125rem; }

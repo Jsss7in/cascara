@@ -668,8 +668,8 @@ def nav(base=''):
 
 
 def menu(base=''):
-    """The menu on phones, dressed like our label: the espresso head, the rust dripping from it over the chapters, the
-    cream foot beneath its own drip, and on it our three bottles, which stand up one after the other as it opens."""
+    """The menu on phones, in the opening's picture: a cream sheet like its sky, the chapters in brown, and at its foot
+    the pale sun over sepia hills, on which our four bottles stand up one after the other as it opens."""
     items = [('top', 'Home', 'Zum Anfang'), CHAPTERS[0]] + CHAPTERS[1:]
     lis = ''.join(
         f'<li><a href="{base + "#" + k}" data-menu-link'
@@ -681,10 +681,9 @@ def menu(base=''):
         <a class="menu__home" href="{base}#top" data-menu-link><svg class="menu__logo" viewBox="{LOGO_VB}" aria-hidden="true"><use href="#lg-fill"/></svg><span>Cascarup</span></a>
         <button class="menu__close" type="button" data-menu-close aria-label="Menü schliessen"><i aria-hidden="true"></i></button>
       </div>
-      <svg class="menu__drip" viewBox="0 0 1007 {DRIP_TOP[1]}" preserveAspectRatio="none" aria-hidden="true"><path d="{DRIP_TOP[0]}"/></svg>
       <ol class="menu__list">{lis}</ol>
-      <svg class="menu__drip menu__drip--low" viewBox="0 0 1007 {DRIP_LOW[1]}" preserveAspectRatio="none" aria-hidden="true"><path d="{DRIP_LOW[0]}"/></svg>
       <div class="menu__foot">
+        <svg class="menu__land" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="226" cy="84" r="52" fill="#F8E5CF"/><path fill="#F4DFC8" d="M0 96C50 84 96 88 150 98S262 104 316 90 380 84 400 88V200H0Z"/><path fill="#EDD0B3" d="M0 124C60 110 120 116 180 126S300 132 400 112V200H0Z"/><path fill="#E3BD98" d="M0 152C70 140 130 146 210 154S330 156 400 144V200H0Z"/><path fill="#D9AC86" d="M0 176C80 168 170 172 250 176S350 176 400 170V200H0Z"/></svg>
         <div class="menu__shelf" aria-hidden="true">
           <span class="menu__floor"></span>
           <img class="menu__b menu__b--1" src="assets/bottle/original-500.webp" alt="" width="268" height="640" decoding="async">
