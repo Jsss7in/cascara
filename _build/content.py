@@ -529,10 +529,12 @@ DRIP_LOW = drip(_wv['original']['bottom'], 820, 1060)  # the rust into the cream
 # empty, the map shows where they will be ("Bald"); each place added here gets its own pin and card:
 #   dict(name='…', place='Strasse 1', town='Freiburg', at=(lat, lon), hours='Mo–Fr 9–18 Uhr')
 RETURN_POINTS = [
- dict(name='Wohnmacher', place='Bahnhofstrasse 11', town='3186 Düdingen', at=(46.85044, 7.19229),
+ dict(name='Wohnmacher Düdingen', place='Bahnhofstrasse 11', town='3186 Düdingen', at=(46.85057, 7.19231), buy=True,   # buy: our syrup is sold here too
       hours='Di, Do, Fr 8.30–12 und 13.30–18 Uhr · Mi, Sa 8.30–12 Uhr'),
 ]
-# the map: its centre and how many metres it is wide (python3 _build/maps_region.py draws it)
+# the place's own aerial picture (_build/maps_ort.py fetches it from swisstopo): its centre, how many metres it is wide
+PLACE_MAP = dict(file='duedingen', center=(46.85057, 7.19231), metres=800)
+# the map of the region, shown while there is no place yet: its centre and how many metres it is wide (python3 _build/maps_region.py draws it)
 RETURN_MAP = dict(center=(46.8200, 7.1580), metres=22000,   # wide enough for Düdingen in the north and Marly in the south
                   towns=[('Freiburg', 46.8065, 7.1600), ('Marly', 46.7770, 7.1590), ('Villars-sur-Glâne', 46.7905, 7.1225),
                          ('Givisiez', 46.8125, 7.1270), ('Granges-Paccot', 46.8235, 7.1430), ('Düdingen', 46.8440, 7.1900)])
@@ -565,6 +567,7 @@ def return_xy(lat, lon):
 
 
 def rueckgabe():
+    import math
     steps = []
     for n, ((num, title, when, text), icon) in enumerate(zip(RETURN_STEPS, RETURN_ICONS)):
         steps.append(
@@ -577,14 +580,19 @@ def rueckgabe():
     towns = ''.join(
         f'<span class="rueck__town" style="left:{x:.2f}%;top:{y:.2f}%">{name}</span>'
         for name, lat, lon in [(t[0], t[1], t[2]) for t in RETURN_MAP['towns']] for x, y in [return_xy(lat, lon)])
+    KEYS = {'buy': '<span class="rueck__key rueck__key--buy">Kaufen</span>', 'back': '<span class="rueck__key rueck__key--back">Rückgabe</span>'}
+    kinds = lambda p: (['buy'] if p.get('buy') else []) + ['back']
     if RETURN_POINTS:
+        # the place's own aerial picture: one marker per place, a red pin where we sell and a green one where bottles come back
+        (lat0, lon0), m = PLACE_MAP['center'], PLACE_MAP['metres']
+        place_xy = lambda lat, lon: (50 + 100 * (lon - lon0) * 111320 * math.cos(math.radians(lat0)) / m, 50 - 100 * (lat - lat0) * 111320 / (m / 2))
         pins = ''.join(
-            f'<a class="rueck__pin" href="{route(*p["at"])}" target="_blank" rel="noopener" style="left:{x:.2f}%;top:{y:.2f}%;--d:{i}" '
-            f'aria-label="{p["name"]}, {p["town"]}: Karte öffnen"><i></i></a>'
-            for i, p in enumerate(RETURN_POINTS) for x, y in [return_xy(*p['at'])])
+            f'<a class="rueck__spot" href="{route(*p["at"])}" target="_blank" rel="noopener" style="left:{x:.2f}%;top:{y:.2f}%" '
+            f'aria-label="{p["name"]}: Karte öffnen"><span class="rueck__flag" aria-hidden="true">{p["name"]}</span>'
+            + ''.join(f'<i class="rueck__dot rueck__dot--{k}"></i>' for k in kinds(p)) + '</a>'
+            for p in RETURN_POINTS for x, y in [place_xy(*p['at'])])
         soon = ''
-        where = ('Unsere erste Rückgabestelle ist bei Wohnmacher in Düdingen.' if len(RETURN_POINTS) == 1 else
-                 f'Hier nehmen wir leere Flaschen zurück: an {len(RETURN_POINTS)} Orten in Freiburg und Umgebung.')
+        where = 'Bei Wohnmacher in Düdingen kannst du unseren Sirup kaufen und die leere Flasche zurückbringen.'
     else:
         pins = ''.join(f'<span class="rueck__pin rueck__pin--soon" style="left:{x:.2f}%;top:{y:.2f}%;--d:{i}"><i></i></span>'
                        for i, at in enumerate(RETURN_GHOSTS) for x, y in [return_xy(*at)])
@@ -595,6 +603,7 @@ def rueckgabe():
         f'\n      <li class="stand rueck__place" data-reveal style="--d:{i}">\n'
         f'        <h3 class="stand__title">{p["name"]}</h3>\n'
         f'        <p class="stand__place">{p["place"]}<br>{p["town"]}</p>\n'
+        f'        <p class="rueck__kinds">{"".join(KEYS[k] for k in kinds(p))}</p>\n'
         + (f'        <p class="stand__when">{p["hours"].replace(" · ", "<br>")}</p>\n' if p.get('hours') else '') +
         f'        <p class="stand__links"><a href="{route(*p["at"])}" target="_blank" rel="noopener">Route</a></p>\n'
         f'      </li>' for i, p in enumerate(RETURN_POINTS))
@@ -608,21 +617,28 @@ def rueckgabe():
         f'          <p class="stands__intro" data-reveal style="--d:2">Leer getrunken? Bring die Flasche zurück. So können wir die Flaschen wiederverwenden, und es entsteht weniger Verpackungsabfall. {where}</p>\n'
         '        </header>\n'
         '        <ol class="stands__list rueck__steps">\n' + '\n'.join(steps) + '\n        </ol>\n'
-        '        <figure class="rueck__map" data-reveal>\n'
-        f'          <span class="stand__badge rueck__badge">{("Rückgabestelle" if len(RETURN_POINTS) == 1 else "Rückgabestellen") if RETURN_POINTS else "Bald"}</span>\n'
-        '          <div class="rueck__sheet">\n'
-        '            <img src="assets/maps/rueckgabe-region.svg?v=hell" alt="Karte: Freiburg und Umgebung" width="900" height="600" loading="lazy" decoding="async">\n'
-        # the ring round Freiburg and the towns about it, in the middle of the picture: wide on wide screens, rounder
-        # on phones (which show the middle half of the map, top to bottom), there a little higher: the note covers its foot
-        '            <svg class="rueck__loop" viewBox="0 0 900 600" aria-hidden="true">'
-        '<ellipse class="rueck__loop--wide" pathLength="1" cx="450" cy="292" rx="300" ry="200"/>'
-        '<ellipse class="rueck__loop--tall" pathLength="1" cx="450" cy="285" rx="205" ry="205"/></svg>\n'
-        f'            <div class="rueck__pins" aria-hidden="{"false" if RETURN_POINTS else "true"}">{towns}{pins}</div>\n'
-        '          </div>\n'
+        + ('        <figure class="rueck__map rueck__map--place" data-reveal>\n'
+           f'          <p class="rueck__legend">{KEYS["buy"]}{KEYS["back"]}</p>\n'
+           '          <div class="rueck__sheet">\n'
+           f'            <img src="assets/maps/{PLACE_MAP["file"]}.webp" alt="Luftbild: Wohnmacher an der Bahnhofstrasse in Düdingen" width="2000" height="1000" loading="lazy" decoding="async">\n'
+           f'            <div class="rueck__pins">{pins}</div>\n'
+           '          </div>\n' if RETURN_POINTS else
+           '        <figure class="rueck__map" data-reveal>\n'
+           f'          <span class="stand__badge rueck__badge">{("Rückgabestelle" if len(RETURN_POINTS) == 1 else "Rückgabestellen") if RETURN_POINTS else "Bald"}</span>\n'
+           '          <div class="rueck__sheet">\n'
+           '            <img src="assets/maps/rueckgabe-region.svg?v=hell" alt="Karte: Freiburg und Umgebung" width="900" height="600" loading="lazy" decoding="async">\n'
+           # the ring round Freiburg and the towns about it, in the middle of the picture: wide on wide screens, rounder
+           # on phones (which show the middle half of the map, top to bottom), there a little higher: the note covers its foot
+           '            <svg class="rueck__loop" viewBox="0 0 900 600" aria-hidden="true">'
+           '<ellipse class="rueck__loop--wide" pathLength="1" cx="450" cy="292" rx="300" ry="200"/>'
+           '<ellipse class="rueck__loop--tall" pathLength="1" cx="450" cy="285" rx="205" ry="205"/></svg>\n'
+           f'            <div class="rueck__pins" aria-hidden="{"false" if RETURN_POINTS else "true"}">{towns}{pins}</div>\n'
+           '          </div>\n')
         + soon +
         '        </figure>\n'
         + (f'        <ol class="stands__list rueck__places">{cards}\n        </ol>\n' if RETURN_POINTS else '') +
-        '        <p class="stands__credit">Karte: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende</p>\n'
+        ('        <p class="stands__credit">Luftbild: © <a href="https://www.swisstopo.admin.ch" target="_blank" rel="noopener">swisstopo</a></p>\n' if RETURN_POINTS else
+         '        <p class="stands__credit">Karte: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende</p>\n') +
         '      </div>\n'
         '    </section>')
 
@@ -683,7 +699,7 @@ def menu(base=''):
       </div>
       <ol class="menu__list">{lis}</ol>
       <div class="menu__foot">
-        <svg class="menu__land" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="226" cy="84" r="52" fill="#F8E5CF"/><path fill="#F4DFC8" d="M0 96C50 84 96 88 150 98S262 104 316 90 380 84 400 88V200H0Z"/><path fill="#EDD0B3" d="M0 124C60 110 120 116 180 126S300 132 400 112V200H0Z"/><path fill="#E3BD98" d="M0 152C70 140 130 146 210 154S330 156 400 144V200H0Z"/><path fill="#D9AC86" d="M0 176C80 168 170 172 250 176S350 176 400 170V200H0Z"/></svg>
+        <svg class="menu__land" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#F4DFC8" d="M0 96C50 84 96 88 150 98S262 104 316 90 380 84 400 88V200H0Z"/><path fill="#EDD0B3" d="M0 124C60 110 120 116 180 126S300 132 400 112V200H0Z"/><path fill="#E3BD98" d="M0 152C70 140 130 146 210 154S330 156 400 144V200H0Z"/><path fill="#D9AC86" d="M0 176C80 168 170 172 250 176S350 176 400 170V200H0Z"/></svg>
         <div class="menu__shelf" aria-hidden="true">
           <span class="menu__floor"></span>
           <img class="menu__b menu__b--1" src="assets/bottle/original-500.webp" alt="" width="268" height="640" decoding="async">
