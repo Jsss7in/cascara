@@ -208,7 +208,11 @@
     if (go && next) {
       const day = next.querySelector('.stand__date')?.textContent.trim();
       const town = [...(next.querySelector('.stand__place')?.childNodes || [])].filter((n) => n.nodeType === 3).pop()?.textContent.trim();
-      go.textContent = `${T('Nächster Markt')}: ${day}${town ? ' · ' + town : ''}`;
+      // a small ticket: the label, then the day and the town
+      const part = (cls, text) => { const el = document.createElement('span'); el.className = cls; el.textContent = text; return el; };
+      const value = part('shop__cta-v', day);
+      if (town) value.append(part('shop__cta-town', town));
+      go.replaceChildren(part('shop__cta-k', T('Nächster Markt')), value);
       go.href = '#' + (next.id || 'staende');
     }
   }
@@ -226,8 +230,23 @@
       track.scrollBy({ left: +a.dataset.standsDir * (card.offsetWidth + parseFloat(getComputedStyle(track).columnGap || 0)), behavior: 'smooth' });
     });
     track.addEventListener('scroll', sync, { passive: true });
-    addEventListener('resize', sync);
-    sync();
+    // The strip opens at the next stand: the ones that are over lie to its left, a swipe (or the arrow) away. Where the
+    // coming stands are too few to fill the row, a tail of empty room lets the next one still stand first.
+    const open = () => {
+      const all = [...track.querySelectorAll('.stand')];
+      const first = all.find((el) => el.classList.contains('is-next')) || all[all.length - 1];
+      if (!first || !track.clientWidth) return;
+      track.style.setProperty('--tail', '0px');
+      const want = first.offsetLeft - all[0].offsetLeft;
+      const max = track.scrollWidth - track.clientWidth;
+      if (want > max) track.style.setProperty('--tail', `${Math.ceil(want - max)}px`);
+      track.scrollTo({ left: want, behavior: 'instant' });
+      sync();
+    };
+    addEventListener('resize', open);
+    addEventListener('load', open, { once: true });
+    document.addEventListener('cascarup:shown', open, { once: true });
+    open();
   }
 
   // The menu on phones: a sheet with the page's chapters. A chosen chapter is reached once the sheet has closed

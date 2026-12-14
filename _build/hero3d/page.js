@@ -94,16 +94,13 @@ import { createDiorama } from './diorama.js';
     out.textContent = `${out.dataset.g || ''}\n${fps} low=${out.dataset.low || '-'} px=${st.ratio} cost=${st.cost}ms p=${st.progress}→${st.target}\n` + JSON.stringify(st) + ` reduce=${reduce} y=${Math.round(scrollY)} cls=${hero.className}\n${out.dataset.taps || ''}`;
   }, 400);
   hero.classList.add('is-3d');
-  // the diorama: its layers rise as the loading screen lifts, and lean with the pointer on screens that have one
+  // the diorama: its layers rise as the loading screen lifts. It does not follow the pointer: the picture rests (Justin, 14.12.)
   const dio = dioEl ? createDiorama(dioEl) : null;
   if (dio) {
     const up = () => dioEl.classList.add('is-up');
     document.addEventListener('cascarup:shown', up, { once: true });
     if (/[?&]debug\b/.test(location.search)) window.__dio = dio;    // test shots can play the diorama on its own
     setTimeout(up, 12000);
-    if (matchMedia('(pointer: fine)').matches && !reduce) {
-      addEventListener('pointermove', (e) => dio.lean(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1), { passive: true });
-    }
   }
   three.background = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim() || '#F2F0E6';
   if (/[?&]debug\b/.test(location.search)) window.__hero = three;   // test shots jump straight to a moment

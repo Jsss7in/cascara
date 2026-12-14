@@ -143,8 +143,8 @@ def route(lat, lon):
 
 def stands():
     items = []
-    # the two coming stands first and large; the two earlier ones (the opening party, the cancelled market) lie to the right of them
-    order = sorted(STANDS, key=lambda s: (s['date'] < '2026-12-01', s['date']))   # fixed order (Justin): December first
+    # in the order of the calendar; main.js opens the strip at the next stand, the earlier ones lie to its left
+    order = sorted(STANDS, key=lambda s: s['date'])   # by date: the past ones lie to the left, the strip opens at the next one (main.js)
     for n, s in enumerate(order):
         icon = SKYLINES[s['icon']].replace('<path ', '<path pathLength="1" ')
         when = s['weekday'] + (f' · {s["time"]}' + (f'–{s["end"]}' if s.get('end') else '') if s.get('time') else '')
@@ -394,7 +394,7 @@ def shop():
         '          <h2 class="display" id="shop-title" data-reveal style="--d:1">Hol dir deine<br><em>Flasche.</em></h2>\n'
         '          <div class="shop__where" data-reveal style="--d:2">\n'
         '            <p class="shop__avail">Auf unseren Märkten erhältlich.</p>\n'
-        '            <a class="shop__cta" href="#staende" data-next-stand>Wo wir als Nächstes sind</a>\n'
+        '            <a class="shop__cta" href="#staende" data-next-stand><span class="shop__cta-v">Wo wir als Nächstes sind</span></a>\n'
         '          </div>\n'
         '        </header>\n'
         '      </div>\n'
@@ -406,10 +406,6 @@ def shop():
         '        <div class="shop__grid">\n' + '\n'.join(cards) + '\n        </div>\n'
         '      </div>\n'
         '      <div class="shop__tail"><div class="shop__inner">\n'
-        '        <details class="shop__facts">\n'
-        '          <summary>Zutaten und Hinweise</summary>\n'
-        '          <dl class="facts">\n' + facts + '\n          </dl>\n'
-        '        </details>\n'
         '        <p class="shop__note">Alle Preise in Schweizer Franken. Die Partizipationsscheine sind ausverkauft: Danke an alle, die uns unterstützt haben!</p>\n'
         '      </div></div>\n'
         '    </section>')
@@ -455,8 +451,6 @@ def team():
                 f'                <h3 class="org__name">{name}</h3>\n'
                 f'                <p class="org__role">{role}</p>\n'
                 f'                <p class="org__short">{short}</p>\n'
-                f'                <p class="org__label">Funktionen</p>\n'
-                f'                <ul class="org__tasks">{lis}</ul>\n'
                 f'              </div>\n'
                 f'            </article>\n'
                 '          </li>')
@@ -534,11 +528,14 @@ DRIP_LOW = drip(_wv['original']['bottom'], 820, 1060)  # the rust into the cream
 # each a line drawing that draws itself, then the map of Freiburg and the towns around it. As long as RETURN_POINTS is
 # empty, the map shows where they will be ("Bald"); each place added here gets its own pin and card:
 #   dict(name='…', place='Strasse 1', town='Freiburg', at=(lat, lon), hours='Mo–Fr 9–18 Uhr')
-RETURN_POINTS = []
+RETURN_POINTS = [
+ dict(name='Wohnmacher', place='Bahnhofstrasse 11', town='3186 Düdingen', at=(46.85044, 7.19229),
+      hours='Di, Do, Fr 8.30–12 und 13.30–18 Uhr · Mi, Sa 8.30–12 Uhr'),
+]
 # the map: its centre and how many metres it is wide (python3 _build/maps_region.py draws it)
-RETURN_MAP = dict(center=(46.7970, 7.1480), metres=12000,
+RETURN_MAP = dict(center=(46.8200, 7.1580), metres=22000,   # wide enough for Düdingen in the north and Marly in the south
                   towns=[('Freiburg', 46.8065, 7.1600), ('Marly', 46.7770, 7.1590), ('Villars-sur-Glâne', 46.7905, 7.1225),
-                         ('Givisiez', 46.8125, 7.1270), ('Granges-Paccot', 46.8235, 7.1430)])
+                         ('Givisiez', 46.8125, 7.1270), ('Granges-Paccot', 46.8235, 7.1430), ('Düdingen', 46.8440, 7.1900)])
 # where the pins will roughly sit while the places are still to come (shares of the map)
 RETURN_GHOSTS = [(46.7965, 7.1565), (46.7945, 7.1290), (46.7810, 7.1680), (46.8150, 7.1450)]
 RETURN_ICONS = [
@@ -586,7 +583,8 @@ def rueckgabe():
             f'aria-label="{p["name"]}, {p["town"]}: Karte öffnen"><i></i></a>'
             for i, p in enumerate(RETURN_POINTS) for x, y in [return_xy(*p['at'])])
         soon = ''
-        where = (f'Hier nehmen wir leere Flaschen zurück: an {len(RETURN_POINTS)} Orten in Freiburg und Umgebung.')
+        where = ('Unsere erste Rückgabestelle ist bei Wohnmacher in Düdingen.' if len(RETURN_POINTS) == 1 else
+                 f'Hier nehmen wir leere Flaschen zurück: an {len(RETURN_POINTS)} Orten in Freiburg und Umgebung.')
     else:
         pins = ''.join(f'<span class="rueck__pin rueck__pin--soon" style="left:{x:.2f}%;top:{y:.2f}%;--d:{i}"><i></i></span>'
                        for i, at in enumerate(RETURN_GHOSTS) for x, y in [return_xy(*at)])
@@ -597,7 +595,7 @@ def rueckgabe():
         f'\n      <li class="stand rueck__place" data-reveal style="--d:{i}">\n'
         f'        <h3 class="stand__title">{p["name"]}</h3>\n'
         f'        <p class="stand__place">{p["place"]}<br>{p["town"]}</p>\n'
-        + (f'        <p class="stand__when">{p["hours"]}</p>\n' if p.get('hours') else '') +
+        + (f'        <p class="stand__when">{p["hours"].replace(" · ", "<br>")}</p>\n' if p.get('hours') else '') +
         f'        <p class="stand__links"><a href="{route(*p["at"])}" target="_blank" rel="noopener">Route</a></p>\n'
         f'      </li>' for i, p in enumerate(RETURN_POINTS))
     return (
@@ -611,14 +609,14 @@ def rueckgabe():
         '        </header>\n'
         '        <ol class="stands__list rueck__steps">\n' + '\n'.join(steps) + '\n        </ol>\n'
         '        <figure class="rueck__map" data-reveal>\n'
-        f'          <span class="stand__badge rueck__badge">{"Rückgabestellen" if RETURN_POINTS else "Bald"}</span>\n'
+        f'          <span class="stand__badge rueck__badge">{("Rückgabestelle" if len(RETURN_POINTS) == 1 else "Rückgabestellen") if RETURN_POINTS else "Bald"}</span>\n'
         '          <div class="rueck__sheet">\n'
         '            <img src="assets/maps/rueckgabe-region.svg?v=hell" alt="Karte: Freiburg und Umgebung" width="900" height="600" loading="lazy" decoding="async">\n'
         # the ring round Freiburg and the towns about it, in the middle of the picture: wide on wide screens, rounder
         # on phones (which show the middle half of the map, top to bottom), there a little higher: the note covers its foot
         '            <svg class="rueck__loop" viewBox="0 0 900 600" aria-hidden="true">'
-        '<ellipse class="rueck__loop--wide" pathLength="1" cx="450" cy="300" rx="300" ry="165"/>'
-        '<ellipse class="rueck__loop--tall" pathLength="1" cx="450" cy="248" rx="182" ry="182"/></svg>\n'
+        '<ellipse class="rueck__loop--wide" pathLength="1" cx="450" cy="292" rx="300" ry="200"/>'
+        '<ellipse class="rueck__loop--tall" pathLength="1" cx="450" cy="285" rx="205" ry="205"/></svg>\n'
         f'            <div class="rueck__pins" aria-hidden="{"false" if RETURN_POINTS else "true"}">{towns}{pins}</div>\n'
         '          </div>\n'
         + soon +
