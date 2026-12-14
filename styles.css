@@ -2144,3 +2144,32 @@ a.rueck__pin { cursor: pointer; }
   .rueck__flag { font-size: 1.1875rem; }
   .rueck__place .stand__when, .rueck__place .stand__links { grid-row: auto; }
 }
+
+/* ---- the map of the bottle return goes from all of Freiburg to the place (December 2026): both aerial pictures lie on
+   one sheet, the close one shrunk onto its spot in the wide one, so a click is one true zoom (16 km to 800 m: 20 ×) ---- */
+.rueck__map[data-zoom] { cursor: zoom-in; }
+.rueck__map[data-zoom].is-near { cursor: zoom-out; }
+.rueck__map--place .rueck__sheet img { position: absolute; inset: 0; transition: transform 1.5s cubic-bezier(.6, 0, .2, 1), opacity .7s var(--ease); }
+.rueck__map--place .rueck__far, .rueck__map--place.is-in .rueck__far { transform-origin: var(--px) var(--py); transform: none; }
+.rueck__map--place.is-near .rueck__far { transform: translate(calc(50% - var(--px)), calc(50% - var(--py))) scale(20); }
+.rueck__map--place .rueck__near, .rueck__map--place.is-in .rueck__near { opacity: 0; transform: translate(calc(var(--px) - 50%), calc(var(--py) - 50%)) scale(.05); }
+.rueck__map--place.is-near .rueck__near { opacity: 1; transform: none; transition-delay: 0s, .35s; }
+.rueck__spot { left: var(--x); top: var(--y); transition: left 1.5s cubic-bezier(.6, 0, .2, 1), top 1.5s cubic-bezier(.6, 0, .2, 1); }
+.is-near .rueck__spot { left: 50%; top: 50%; }
+.rueck__map--place .rueck__town { transform: translate(-50%, -50%); font-size: 1.25rem; letter-spacing: .14em; color: #FFFCF6; text-shadow: 0 1px 10px rgba(40, 24, 14, .95), 0 0 3px rgba(40, 24, 14, .8); transition: opacity .4s var(--ease); }
+.is-near .rueck__town { opacity: 0; }
+.rueck__legend { top: auto; bottom: 20px; }
+.rueck__zoom { position: absolute; right: 20px; bottom: 20px; z-index: 2; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; cursor: inherit;
+  background: var(--night); color: #FBF1E4; font: 400 1.0625rem/1 var(--label); letter-spacing: .1em; text-transform: uppercase; box-shadow: 0 10px 22px -12px rgba(40, 24, 14, .9); }
+.rueck__zoom-out, .is-near .rueck__zoom-in { display: none; }
+.is-near .rueck__zoom-out { display: inline; }
+@media (max-width: 760px) {
+  .rueck__legend { left: 14px; top: 14px; bottom: auto; }
+  .rueck__zoom { right: 14px; bottom: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .rueck__map--place .rueck__sheet img, .rueck__spot { transition: none; } }
+/* on phones the place lies near the top right corner of the wide picture: its name hangs below the pins there */
+@media (max-width: 760px) {
+  .rueck__map--place:not(.is-near) .rueck__flag { bottom: auto; top: 12px; transform: translateX(-72%); }
+  .rueck__map--place:not(.is-near) .rueck__flag::after { content: none; }
+}

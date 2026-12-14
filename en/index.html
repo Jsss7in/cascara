@@ -52,8 +52,8 @@
     }
   </style>
   <noscript><style>.loader { display: none; }</style></noscript>
-  <link rel="stylesheet" href="../assets/fonts.css?v=20261214075643">
-  <link rel="stylesheet" href="../styles.css?v=20261214075643">
+  <link rel="stylesheet" href="../assets/fonts.css?v=20261214081719">
+  <link rel="stylesheet" href="../styles.css?v=20261214081719">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -403,12 +403,14 @@
         <p class="stand__place">We use the bottle again, so no new one is needed.</p>
       </li>
         </ol>
-        <figure class="rueck__map rueck__map--place" data-reveal>
+        <figure class="rueck__map rueck__map--place" data-reveal data-zoom style="--px:59.67%;--py:21.38%">
           <p class="rueck__legend"><span class="rueck__key rueck__key--buy">Buy</span><span class="rueck__key rueck__key--back">Return</span></p>
           <div class="rueck__sheet">
-            <img src="../assets/maps/duedingen.webp" alt="Aerial view: Wohnmacher on Bahnhofstrasse in Düdingen" width="2000" height="1000" loading="lazy" decoding="async">
-            <div class="rueck__pins"><a class="rueck__spot" href="https://www.google.com/maps/search/?api=1&query=46.85057%2C7.19231" target="_blank" rel="noopener" style="left:50.00%;top:50.00%" aria-label="Wohnmacher Düdingen: open the map"><span class="rueck__flag" aria-hidden="true">Wohnmacher Düdingen</span><i class="rueck__dot rueck__dot--buy"></i><i class="rueck__dot rueck__dot--back"></i></a></div>
+            <img class="rueck__far" src="../assets/maps/freiburg-luft.webp" alt="Aerial view: Fribourg and Düdingen" width="2000" height="1000" loading="lazy" decoding="async">
+            <img class="rueck__near" src="../assets/maps/duedingen.webp" alt="Aerial view: Wohnmacher on Bahnhofstrasse in Düdingen" width="2000" height="1000" loading="lazy" decoding="async">
+            <div class="rueck__pins"><span class="rueck__town" style="left:42.38%;top:84.79%">Fribourg</span><span class="rueck__spot" style="--x:59.67%;--y:21.38%"><span class="rueck__flag">Wohnmacher Düdingen</span><i class="rueck__dot rueck__dot--buy"></i><i class="rueck__dot rueck__dot--back"></i></span></div>
           </div>
+          <button class="rueck__zoom" type="button" aria-pressed="false"><span class="rueck__zoom-in">Zoom in</span><span class="rueck__zoom-out">Whole region</span></button>
         </figure>
         <ol class="stands__list rueck__places">
       <li class="stand rueck__place" data-reveal style="--d:0">
@@ -558,8 +560,8 @@
 
   <button class="menu-btn" type="button" data-menu-open aria-haspopup="dialog" aria-controls="menu" hidden><img class="menu-btn__bottle" src="../assets/bottle/original-500.webp" alt="" width="268" height="640" decoding="async"><span>Menu</span><i aria-hidden="true"></i></button>
 
-  <script src="../main.js?v=20261214075643" defer></script>
-  <script src="../shop.js?v=20261214075643" defer></script>
-  <script type="module" src="../assets/hero3d.js?v=20261214075643"></script>
+  <script src="../main.js?v=20261214081719" defer></script>
+  <script src="../shop.js?v=20261214081719" defer></script>
+  <script type="module" src="../assets/hero3d.js?v=20261214081719"></script>
 </body>
 </html>

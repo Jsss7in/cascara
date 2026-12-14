@@ -325,3 +325,10 @@
   lift();
   if ('ResizeObserver' in window) new ResizeObserver(lift).observe(shop); else window.addEventListener('resize', lift);
 })();
+
+// the map of the bottle return: first all of Freiburg, a click goes close to the place, another one back out
+(() => {
+  const map = document.querySelector('[data-zoom]'), btn = map && map.querySelector('.rueck__zoom');
+  if (!btn) return;
+  map.addEventListener('click', () => btn.setAttribute('aria-pressed', String(map.classList.toggle('is-near'))));
+})();

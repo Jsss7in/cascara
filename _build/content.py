@@ -534,6 +534,8 @@ RETURN_POINTS = [
 ]
 # the place's own aerial picture (_build/maps_ort.py fetches it from swisstopo): its centre, how many metres it is wide
 PLACE_MAP = dict(file='duedingen', center=(46.85057, 7.19231), metres=800)
+# the wide picture shown first, Freiburg and Düdingen on one sheet; a click on the map goes from it to the place
+PLACE_REGION = dict(file='freiburg-luft', center=(46.8300, 7.1720), metres=16000, zoom=14, towns=[('Freiburg', 46.8050, 7.1560)])
 # the map of the region, shown while there is no place yet: its centre and how many metres it is wide (python3 _build/maps_region.py draws it)
 RETURN_MAP = dict(center=(46.8200, 7.1580), metres=22000,   # wide enough for Düdingen in the north and Marly in the south
                   towns=[('Freiburg', 46.8065, 7.1600), ('Marly', 46.7770, 7.1590), ('Villars-sur-Glâne', 46.7905, 7.1225),
@@ -584,13 +586,15 @@ def rueckgabe():
     kinds = lambda p: (['buy'] if p.get('buy') else []) + ['back']
     if RETURN_POINTS:
         # the place's own aerial picture: one marker per place, a red pin where we sell and a green one where bottles come back
-        (lat0, lon0), m = PLACE_MAP['center'], PLACE_MAP['metres']
+        (lat0, lon0), m = PLACE_REGION['center'], PLACE_REGION['metres']
         place_xy = lambda lat, lon: (50 + 100 * (lon - lon0) * 111320 * math.cos(math.radians(lat0)) / m, 50 - 100 * (lat - lat0) * 111320 / (m / 2))
         pins = ''.join(
-            f'<a class="rueck__spot" href="{route(*p["at"])}" target="_blank" rel="noopener" style="left:{x:.2f}%;top:{y:.2f}%" '
-            f'aria-label="{p["name"]}: Karte öffnen"><span class="rueck__flag" aria-hidden="true">{p["name"]}</span>'
-            + ''.join(f'<i class="rueck__dot rueck__dot--{k}"></i>' for k in kinds(p)) + '</a>'
+            f'<span class="rueck__spot" style="--x:{x:.2f}%;--y:{y:.2f}%"><span class="rueck__flag">{p["name"]}</span>'
+            + ''.join(f'<i class="rueck__dot rueck__dot--{k}"></i>' for k in kinds(p)) + '</span>'
             for p in RETURN_POINTS for x, y in [place_xy(*p['at'])])
+        px, py = place_xy(*PLACE_MAP['center'])
+        towns = ''.join(f'<span class="rueck__town" style="left:{x:.2f}%;top:{y:.2f}%">{name}</span>'
+                        for name, lat, lon in PLACE_REGION['towns'] for x, y in [place_xy(lat, lon)])
         soon = ''
         where = 'Bei Wohnmacher in Düdingen kannst du unseren Sirup kaufen und die leere Flasche zurückbringen.'
     else:
@@ -617,12 +621,14 @@ def rueckgabe():
         f'          <p class="stands__intro" data-reveal style="--d:2">Leer getrunken? Bring die Flasche zurück. So können wir die Flaschen wiederverwenden, und es entsteht weniger Verpackungsabfall. {where}</p>\n'
         '        </header>\n'
         '        <ol class="stands__list rueck__steps">\n' + '\n'.join(steps) + '\n        </ol>\n'
-        + ('        <figure class="rueck__map rueck__map--place" data-reveal>\n'
+        + (f'        <figure class="rueck__map rueck__map--place" data-reveal data-zoom style="--px:{px:.2f}%;--py:{py:.2f}%">\n'
            f'          <p class="rueck__legend">{KEYS["buy"]}{KEYS["back"]}</p>\n'
            '          <div class="rueck__sheet">\n'
-           f'            <img src="assets/maps/{PLACE_MAP["file"]}.webp" alt="Luftbild: Wohnmacher an der Bahnhofstrasse in Düdingen" width="2000" height="1000" loading="lazy" decoding="async">\n'
-           f'            <div class="rueck__pins">{pins}</div>\n'
-           '          </div>\n' if RETURN_POINTS else
+           f'            <img class="rueck__far" src="assets/maps/{PLACE_REGION["file"]}.webp" alt="Luftbild: Freiburg und Düdingen" width="2000" height="1000" loading="lazy" decoding="async">\n'
+           f'            <img class="rueck__near" src="assets/maps/{PLACE_MAP["file"]}.webp" alt="Luftbild: Wohnmacher an der Bahnhofstrasse in Düdingen" width="2000" height="1000" loading="lazy" decoding="async">\n'
+           f'            <div class="rueck__pins">{towns}{pins}</div>\n'
+           '          </div>\n'
+           '          <button class="rueck__zoom" type="button" aria-pressed="false"><span class="rueck__zoom-in">Näher ansehen</span><span class="rueck__zoom-out">Ganze Region</span></button>\n' if RETURN_POINTS else
            '        <figure class="rueck__map" data-reveal>\n'
            f'          <span class="stand__badge rueck__badge">{("Rückgabestelle" if len(RETURN_POINTS) == 1 else "Rückgabestellen") if RETURN_POINTS else "Bald"}</span>\n'
            '          <div class="rueck__sheet">\n'
