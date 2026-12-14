@@ -17,6 +17,11 @@
   const WARM = [156, 106, 74];
   const fadeMix = (own, t) => (own === RGB.night || own === RGB.deep ? (t < .45 ? mix(RGB.paper, WARM, t / .45) : mix(WARM, own, (t - .45) / .55)) : mix(RGB.paper, own, t));
   const toned = [...document.querySelectorAll('main [data-tone], footer[data-tone]')];
+  // the shop is paper only above its picture: from the middle of the picture down the screen's top runs over the
+  // brown soil, and Safari's strip behind the clock (and the bar) must turn brown with it, not stay a pale stripe
+  const shopEl = document.querySelector('.shop'), shopStage = shopEl && shopEl.querySelector('.shop__stage'), shopGround = shopEl && shopEl.querySelector('.shop__ground');
+  const shopParts = shopStage && shopGround ? [shopStage, shopGround] : [];
+  const SKY = [248, 236, 222], SOIL = [96, 64, 43], SOIL_FADE = 240;   // as the picture and .shop__ground paint them
   // Where the sections and the elements still to come in sit on the page: measured once, and again only when the
   // page's height or the window changes, so a scroll just compares numbers. Measuring them on every scroll (dozens of
   // elements, several times over) made the opening stutter.
@@ -24,7 +29,7 @@
   const spot = (el) => {
     if (!geo) {
       geo = new Map(); const y = window.scrollY;
-      for (const e of [...toned, ...reveals]) { const r = e.getBoundingClientRect(); geo.set(e, { top: r.top + y, bottom: r.bottom + y }); }
+      for (const e of [...toned, ...reveals, ...shopParts]) { const r = e.getBoundingClientRect(); geo.set(e, { top: r.top + y, bottom: r.bottom + y }); }
     }
     const g = geo.get(el), y = window.scrollY;
     return g ? { top: g.top - y, bottom: g.bottom - y } : el.getBoundingClientRect();
@@ -39,6 +44,11 @@
   };
   window.addEventListener('resize', () => fades.clear());
   const colourOf = (el, y) => {
+    if (el === shopEl && shopParts.length) {
+      const st = spot(shopStage), gr = spot(shopGround);
+      if (y < st.top + (st.bottom - st.top) * .6) return SKY;
+      return mix(SOIL, RGB.paper, Math.min(1, Math.max(0, (y - (gr.bottom - SOIL_FADE)) / SOIL_FADE)));
+    }
     if (el !== hero) {
       const own = RGB[el.dataset.tone], f = fadeOf(el);
       if (!f) return own;
@@ -125,10 +135,16 @@
 
   // With its toolbar out, Safari paints the strip behind the clock in the page colour; keep that the colour
   // of whatever is at the top of the screen.
-  let canvas = '';
+  // A new page colour repaints the whole page, so while the opening fades it is set only once it has moved
+  // visibly (a step under 10 is not seen in that strip), and exactly once the scroll rests.
+  let canvas = null, settleCanvas = 0;
+  const setCanvas = (v) => { canvas = v; root.style.backgroundColor = `rgb(${v})`; };
   function paintCanvas() {
-    const c = `rgb(${colourOf(sectionAt(0), 0)})`;
-    if (c !== canvas) { canvas = c; root.style.backgroundColor = c; }
+    const v = colourOf(sectionAt(0), 0);
+    if (canvas && canvas.every((c, i) => c === v[i])) return;
+    if (!canvas || v.some((c, i) => Math.abs(c - canvas[i]) > 10)) setCanvas(v);
+    clearTimeout(settleCanvas);
+    settleCanvas = setTimeout(() => setCanvas(colourOf(sectionAt(0), 0)), 140);
   }
   // what comes in as it is reached: its top above 88 % of the screen
   function update() {

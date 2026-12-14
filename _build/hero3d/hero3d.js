@@ -993,6 +993,7 @@ export function createHero(canvas, { onFrame, photo, plantBox, gentle = false } 
   let frames = 0, lastError = '', covered = false;
   let lastTarget = 0, gaps = [], drawn = 0, needsDraw = true;
   const sharpness = (r) => { ratio = Math.max(1, r); renderer.setPixelRatio(ratio); };
+  let busyAt = 0;
   function frame(now) {
     if (!running) return;
     frames++;
@@ -1021,7 +1022,11 @@ export function createHero(canvas, { onFrame, photo, plantBox, gentle = false } 
       apply(story(progress), dt);
       // under the page's own first picture there is nothing to draw – but a picture now and then keeps the drawing
       // warm, or the first frame of the first scroll comes late
-      if (!covered || needsDraw || now - drawn > 400) { renderer.render(scene, camera); drawn = now; needsDraw = false; }
+      // at rest only the slow sway of the fruit and the bottles moves: thirty pictures a second are plenty, and the
+      // laptop's graphics stay cool (drawing every frame at rest heated it until the next scroll ran slow)
+      if (progress !== target) busyAt = now;
+      const resting = now - busyAt > 600;
+      if ((!covered && (!resting || now - drawn > 30)) || needsDraw || now - drawn > 400) { renderer.render(scene, camera); drawn = now; needsDraw = false; }
       onFrame?.(story(progress), labels, fruitBox);
     } catch (err) { lastError = String(err && err.stack || err).slice(0, 300); }
     requestAnimationFrame(frame);
