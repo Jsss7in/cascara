@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- Our bottles as pictures: the same model, glass, syrup, cap and label as in the 3D opening (hero3d.js, bottles.js),
+     alone in the opening's studio light. ?ml=500|200&kind=original|cozy&h=<height of the picture in pixels>&bg=<colour>.
+     render.mjs photographs each once on black and once on white and works the see-through glass out of the two. -->
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>html, body { margin: 0; background: #000; } canvas { display: block; }</style>
+  <script type="importmap">{ "imports": { "three": "../vendor/three/three.module.min.js" } }</script>
+</head>
+<body>
+  <script type="module">
+    import { WebGLRenderer, Scene, PerspectiveCamera, PMREMGenerator, Group, Mesh, Color, CircleGeometry, TorusGeometry, CylinderGeometry,
+      MeshPhysicalMaterial, MeshStandardMaterial, DirectionalLight, HemisphereLight, NeutralToneMapping, SRGBColorSpace, FrontSide, DoubleSide, TextureLoader } from 'three';
+    import { studio, lathe, footGlow, glassEdge, KINDS } from '../hero3d/hero3d.js';
+    import { shape } from '../hero3d/bottles.js';
+    const q = new URLSearchParams(location.search), ml = +q.get('ml') || 500, kind = q.get('kind') || 'original', PH = +q.get('h') || 1200;
+    const B = shape(ml, ml === 500 ? .46 : .46 * 60 / 75), top = B.ring + B.cap[0][1];
+    // the picture: the bottle with a margin of 3 % of its height round it
+    const m = top * .03, VH = top + 2 * m, VW = 2 * B.R + 2 * m, PW = Math.round(PH * VW / VH);
+    const renderer = new WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(1); renderer.setSize(PW, PH);
+    renderer.toneMapping = NeutralToneMapping; renderer.outputColorSpace = SRGBColorSpace; renderer.localClippingEnabled = true;
+    document.body.append(renderer.domElement);
+    const scene = new Scene(); scene.background = new Color(q.get('bg') || '#000000');
+    scene.environment = new PMREMGenerator(renderer).fromScene(studio(-1), .03).texture; scene.environmentIntensity = .9;
+    // seen from far off and level, a hair from above, as one looks at a bottle on a table
+    const fov = 7, dist = VH / 2 / Math.tan(fov * Math.PI / 360), camera = new PerspectiveCamera(fov, PW / PH, .1, 500);
+    const lift = dist * Math.sin(2.2 * Math.PI / 180);
+    camera.position.set(0, top / 2 + lift, dist); camera.lookAt(0, top / 2, 0);
+    const key = new DirectionalLight('#fff1df', 1.5); key.position.set(4, 6, 6); scene.add(key);
+    const rim = new DirectionalLight('#ffe9da', 1.3); rim.position.set(-5, 3, -6); scene.add(rim);
+    scene.add(new HemisphereLight('#fff6ea', '#9a6a48', .25));
+
+    const k = KINDS[kind], g = new Group(); scene.add(g);
+    const glassMat = new MeshPhysicalMaterial({ color: '#ffffff', roughness: .03, transmission: 1, thickness: .04, ior: 1.5, clearcoat: 1, clearcoatRoughness: .02,
+      attenuationColor: new Color('#e4ebe2'), attenuationDistance: 2.5, transparent: true, side: FrontSide, depthWrite: false });
+    const syrup = new Mesh(lathe(B.syrup, .004, 128), new MeshPhysicalMaterial({ color: '#ffffff', roughness: .05, transmission: 1, thickness: .62, ior: 1.45,
+      attenuationColor: new Color(k.syrup), attenuationDistance: .3, clearcoat: 1 }));
+    const lvl = B.fill - .022, rr = B.syrup[B.syrup.length - 1][0] - .004;
+    const surface = new Mesh(new CircleGeometry(rr, 72), new MeshPhysicalMaterial({ color: k.surface, roughness: .05, clearcoat: 1 }));
+    surface.rotation.x = -Math.PI / 2; surface.position.y = lvl;
+    const cap = new Mesh(lathe(B.cap, 0, 128), new MeshPhysicalMaterial({ color: '#dcdcd6', metalness: 1, roughness: .42, side: DoubleSide })); cap.position.y = B.ring;
+    let ready = 0;
+    const tex = new TextureLoader().load('../../assets/label/' + (kind === 'cozy' ? 'cozy' : 'original') + '.webp', () => { ready = 1; });
+    tex.colorSpace = SRGBColorSpace; tex.anisotropy = 16;
+    const r = B.R + .004;
+    const label = new Mesh(new CylinderGeometry(r, r, B.labelH, 160, 1, true, -B.turn / 2, B.turn),
+      new MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: '#ffffff', emissiveIntensity: .06, roughness: .6, side: FrontSide, alphaTest: .5 }));
+    label.position.y = B.labelY;
+    const foot = footGlow(B, k.syrup); foot.renderOrder = 1;
+    g.add(syrup, foot, surface, new Mesh(lathe(B.glass, 0, 160), glassMat), glassEdge(B), label, cap);
+    syrup.renderOrder = surface.renderOrder = 1;
+    const wait = () => { if (!ready) return requestAnimationFrame(wait); renderer.render(scene, camera); renderer.render(scene, camera); window.__ready = { w: PW, h: PH }; };
+    wait();
+  </script>
+</body>
+</html>

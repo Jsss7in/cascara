@@ -6,9 +6,10 @@ import {
   WebGLRenderer, Scene, PerspectiveCamera, PMREMGenerator, Group, Mesh, Color, Vector3,
   SphereGeometry, LatheGeometry, PlaneGeometry, CircleGeometry, TorusGeometry, BoxGeometry, BufferGeometry,
   BufferAttribute, CylinderGeometry, MeshPhysicalMaterial, MeshStandardMaterial, MeshBasicMaterial, DoubleSide,
-  BackSide, FrontSide, DirectionalLight, HemisphereLight, CanvasTexture, SRGBColorSpace, NeutralToneMapping, Plane, Vector2,
+  BackSide, FrontSide, ShaderMaterial, DirectionalLight, HemisphereLight, CanvasTexture, SRGBColorSpace, NeutralToneMapping, Plane, Vector2,
   Object3D, RepeatWrapping, TextureLoader, ShaderChunk, ExtrudeGeometry, Shape, Sprite, SpriteMaterial,
 } from 'three';
+import { shape } from './bottles.js';
 
 // ---------------------------------------------------------------------------------------------------------------
 // small helpers
@@ -305,43 +306,53 @@ function infusing(mat, shared = null) {
   return mat;
 }
 
-// the bottle: our 500 ml bottle, measured on its photograph – a slim cylinder (nine body radii tall with its cap),
-// a round shoulder, a short neck with its threads under an aluminium screw cap; turned on the lathe, the mouth open
-export const BOTTLE = [[0, 0], [.3, 0], [.322, .012], [.33, .04], [.33, 2.38], [.327, 2.399], [.319, 2.418], [.311, 2.437],
-  [.303, 2.457], [.293, 2.476], [.282, 2.495], [.268, 2.514], [.247, 2.533], [.22, 2.552], [.182, 2.571], [.163, 2.587],
-  [.148, 2.6], [.139, 2.616], [.138, 2.7], [.146, 2.71], [.146, 2.74], [.139, 2.75], [.146, 2.765], [.146, 2.79], [.139, 2.8],
-  [.142, 2.92], [.135, 2.94], [.106, 2.94], [.104, 2.7], [.118, 2.6]];
-export const MOUTH = 2.94, CAP_AT = 2.73;     // the glass's top, and where the cap's foot sits once it is screwed on
-const NECK = 17;                              // BOTTLE[0…NECK] is the outside up to the neck: the room of the syrup
-export const BODY_R = .33, LABEL_Y = 1.16;   // the label's middle, as high as on the photographs of our bottles
+// the bottle: our 500 ml bottle (bottles.js, measured on the maker's picture) – a straight body on a thick glass foot, a
+// round shoulder, a long neck under a plain aluminium cap; turned on the lathe, the mouth open
+const B = shape(500, .46);
+export const BOTTLE = B.glass;
+export const MOUTH = B.H, CAP_AT = B.ring;    // the glass's top, and where the cap's foot sits once it is on
+export const BODY_R = B.R, LABEL_Y = B.labelY;   // the label's middle, as high as on the photographs of our bottles
+export const FILL = [B.foot + .012, B.fill - .022];   // the syrup's level: just above the glass foot, and full, in the foot of the neck
 export function lathe(points, inset = 0, segs = 96) {
   return new LatheGeometry(points.map(([r, y]) => new Vector2(Math.max(0, r - inset), y)), segs);
 }
-export const syrupProfile = () => BOTTLE.slice(0, NECK + 1);
+export const syrupProfile = () => B.syrup;
 export function radiusAt(y, inset) {
-  for (let i = 1; i <= NECK; i++) {
-    const [r0, y0] = BOTTLE[i - 1], [r1, y1] = BOTTLE[i];
+  const S = B.syrup;
+  for (let i = 1; i < S.length; i++) {
+    const [r0, y0] = S[i - 1], [r1, y1] = S[i];
     if (y >= y0 && y <= y1 && y1 > y0) return Math.max(0, lerp(r0, r1, (y - y0) / (y1 - y0)) - inset);
   }
   return 0;
 }
-export function capGeometry() {
-  // an aluminium screw cap as on our bottles: knurled round its top, rings of thread below, the tamper band at its foot
-  const g = lathe([[0, .236], [.14, .236], [.151, .231], [.156, .22], [.156, .168], [.15, .163], [.156, .158], [.156, .128],
-    [.15, .123], [.156, .118], [.156, .088], [.15, .083], [.156, .078], [.156, .06], [.149, .056], [.153, .052], [.153, .004],
-    [.147, 0], [.135, 0]], 0, 180);
-  const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-    if (y > .17 && y < .218) {
-      const a = Math.atan2(z, x), k = 1 + .02 * Math.max(-.6, Math.min(.6, Math.cos(a * 64) * 2));
-      p.setX(i, x * k); p.setZ(i, z * k);
-    }
-  }
-  g.computeVertexNormals();
+export const capGeometry = () => lathe(B.cap, 0, 96);
+// the thick glass foot under the syrup: the syrup's colour runs down into it and thins out, as light does in the glass
+export function footGlow(S, colour) {
+  const c = document.createElement('canvas'); c.width = 4; c.height = 128;
+  const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 128), k = new Color(colour), rgb = (m) => `${Math.round(k.r * 255 * m)},${Math.round(k.g * 255 * m)},${Math.round(k.b * 255 * m)}`;
+  g.addColorStop(0, `rgba(${rgb(.55)},.82)`); g.addColorStop(.22, `rgba(${rgb(.95)},.46)`); g.addColorStop(.6, `rgba(${rgb(1.25)},.14)`); g.addColorStop(1, `rgba(${rgb(1.4)},0)`);
+  x.fillStyle = g; x.fillRect(0, 0, 4, 128);
+  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace;
+  const r = S.R * .972, h = S.foot * .86, m = new Mesh(new CylinderGeometry(r, r, h, 96, 1, true), new MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, side: FrontSide }));
+  m.position.y = S.foot - h / 2 + .002;
+  return m;
+}
+export const SHAPE = B;
+// what makes glass read as glass: its outline darkens where one looks along the wall, and the thick foot catches the
+// light in two fine lines, one round the table, one where the syrup stands on it
+export function glassEdge(S) {
+  const g = new Group();
+  const rim = new Mesh(lathe(S.glass.slice(0, S.glass.length - 3), 0, 128), new ShaderMaterial({
+    transparent: true, depthWrite: false, side: FrontSide, uniforms: { uFade: { value: 1 } },
+    vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'uniform float uFade; varying vec3 vN; varying vec3 vV; void main(){ float f = 1. - abs(dot(normalize(vN), normalize(vV))); float a = smoothstep(.55, 1., f); gl_FragColor = vec4(vec3(.16, .11, .08), a * a * .62 * uFade); }',
+  }));
+  const line = (r, y, o) => { const m = new Mesh(new TorusGeometry(r, S.R * .006, 8, 128), new MeshBasicMaterial({ color: '#fff8ee', transparent: true, opacity: o, depthWrite: false })); m.rotation.x = Math.PI / 2; m.position.y = y; return m; };
+  g.add(rim, line(S.R * .93, S.R * .022, .5), line(S.R * .965, S.foot * .98, .28));
+  g.userData.rim = rim;
   return g;
 }
-// our labels (drawn by _build/label from the designs), wrapped round the front of the bottle
+// our labels (the print files of the front, 66 × 86 mm), wrapped round the front of the bottle
 // every picture the scene loads is counted, so the page can wait until all of them are there (warm())
 export const pending = new Set();
 const track = (src, done) => { const k = {}; pending.add(k); return (...a) => { pending.delete(k); done && done(...a); }; };
@@ -350,9 +361,9 @@ export function labelMap(src) {
   const t = new TextureLoader().load(src, done, undefined, done); t.colorSpace = SRGBColorSpace; t.anisotropy = 8;
   return t;
 }
-export const LABEL_TURN = 2.38;               // how far round the bottle the label reaches (radians), as on the photo
+export const LABEL_TURN = B.turn;             // how far round the bottle the label reaches (radians)
 export const labelGeometry = () => {
-  const r = BODY_R + .004, h = LABEL_TURN * r / (1007 / 1312);
+  const r = BODY_R + .004, h = B.labelH;
   return new CylinderGeometry(r, r, h, 128, 1, true, -LABEL_TURN / 2, LABEL_TURN);
 };
 
@@ -561,6 +572,8 @@ export function createHero(canvas, { onFrame, photo, plantBox, gentle = false } 
   // which halved the frame rate of the pot and of the ending; behind the water and the syrup it hardly shows
   glassMat.side = FrontSide;
   const potGlassMat = glassMat.clone();
+  // the bottles' glass bends the light less: a thick wall would smear the label into the glass foot
+  const bottleGlass = glassMat.clone(); bottleGlass.thickness = .04;
   const potGlass = new Mesh(lathe(POT, 0, 128), potGlassMat);
   const ear = new TorusGeometry(.14, .034, 12, 32, Math.PI);
   const ears = [-1, 1].map((sd) => { const m = new Mesh(ear, potGlassMat); m.position.set(sd * 1.07, .8, 0); m.rotation.z = -sd * Math.PI / 2; return m; });
@@ -602,8 +615,8 @@ export function createHero(canvas, { onFrame, photo, plantBox, gentle = false } 
   const ripples = [0, 1].map(() => { const r = new Mesh(new TorusGeometry(1, .009, 8, 72), rippleMat.clone()); r.rotation.x = Math.PI / 2; r.visible = false; world.add(r); return r; });
 
   // the two bottles: empty when they come up, filled from the pot, capped and labelled
-  const bottleGeo = lathe(BOTTLE, 0, 128), syrupGeo = lathe(syrupProfile(), .02, 96), capGeo = capGeometry(), labelGeo = labelGeometry();
-  const capMat = new MeshPhysicalMaterial({ color: '#dcdcd6', metalness: 1, roughness: .3, transparent: true });
+  const bottleGeo = lathe(BOTTLE, 0, 128), syrupGeo = lathe(syrupProfile(), .004, 96), capGeo = capGeometry(), labelGeo = labelGeometry();
+  const capMat = new MeshPhysicalMaterial({ color: '#dcdcd6', metalness: 1, roughness: .42, transparent: true, side: DoubleSide });
   const bottles = ['original', 'cozy'].map((id, i) => {
     const k = KINDS[id], g = new Group(); world.add(g);
     const fill = new Plane(new Vector3(0, -1, 0), 0);
@@ -618,13 +631,14 @@ export function createHero(canvas, { onFrame, photo, plantBox, gentle = false } 
     meniscus.rotation.x = Math.PI / 2;
     const cap = new Mesh(capGeo, capMat.clone());
     const tex = labelMap(k.label);
-    const labelMat = new MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: '#ffffff', emissiveIntensity: .1, roughness: .6, side: DoubleSide });
+    const labelMat = new MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: '#ffffff', emissiveIntensity: .06, roughness: .6, side: FrontSide, alphaTest: .5 });
     const label = new Mesh(labelGeo, labelMat); label.position.y = LABEL_Y;
-    const shade = softShadow(1.3, 1); shade.position.y = .004;
-    g.add(shade, syrup, surface, meniscus, new Mesh(bottleGeo, glassMat), label, cap);
-    syrup.renderOrder = surface.renderOrder = meniscus.renderOrder = 1;
+    const shade = softShadow(1.7, 1.25); shade.position.y = .004;
+    const foot = footGlow(B, k.syrup); foot.visible = false;
+    g.add(shade, syrup, foot, surface, meniscus, new Mesh(bottleGeo, bottleGlass), glassEdge(B), label, cap);
+    syrup.renderOrder = surface.renderOrder = meniscus.renderOrder = foot.renderOrder = 1;
     g.scale.setScalar(BOTTLE_S);
-    return { id, k, g, fill, syrup, surface, meniscus, cap, label, labelMat, tex, shade, x: i ? .55 : -.55 };
+    return { id, k, g, fill, syrup, foot, surface, meniscus, cap, label, labelMat, tex, shade, x: i ? .57 : -.57 };
   });
 
   // the pours: one clean, glossy thread of syrup into each bottle, from the pot above the picture
@@ -904,12 +918,12 @@ export function createHero(canvas, { onFrame, photo, plantBox, gentle = false } 
       b.g.visible = up > .001;
       b.g.position.set(b.x, lerp(-7.5, FLOOR, up), 0);
       b.g.rotation.y = Math.sin(time * .45 + i * 1.7) * .08 * smooth(.9, 1, p);
-      const f = smooth(T.fill[0], T.fill[1], p), lvl = lerp(.05, 2.585, f), sy = b.g.position.y + lvl * BOTTLE_S;
+      const f = smooth(T.fill[0], T.fill[1], p), lvl = lerp(FILL[0], FILL[1], f), sy = b.g.position.y + lvl * BOTTLE_S;
       b.fill.constant = sy;
-      b.syrup.visible = f > .002;
+      b.syrup.visible = f > .002; b.foot.visible = f > .002; b.foot.material.opacity = smooth(0, .12, f);
       b.surface.visible = b.meniscus.visible = f > .01;
       b.surface.position.y = b.meniscus.position.y = lvl;
-      const rr = radiusAt(lvl, .02);
+      const rr = radiusAt(lvl, .004);
       b.surface.scale.setScalar(rr); b.meniscus.scale.set(rr, rr, 1);
       const [i0, i1, o0, o1] = T.pour, head = smooth(i0, i1, p), tail = smooth(o0, o1, p);
       const top = lerp(STREAM_TOP, sy, tail), bottom = lerp(STREAM_TOP, sy, head), st = streams[i];

@@ -118,7 +118,7 @@
     wk.svg = wk.svg.replaceAll('#4B4127', '#5A3A28').replaceAll('#6A5C3A', '#8E6140').replaceAll('#55492B', '#6E4730');   // his olive cap and trousers in the picture's browns
     // his stretch (centres): on wide screens between the farm and the Original; on a phone, where the farm stands
     // close to the bottle, from just outside the picture's left edge up to the farm, and back out
-    const farmL = fx - fs * 1.05, farmR = fx + fs * 1.05, bottleL = W * (.5 - (tall ? .14 : .075)) - HT * .347 * 212 / 469 / 2;
+    const farmL = fx - fs * 1.05, farmR = fx + fs * 1.05, bottleL = W * (.5 - (tall ? .14 : .075)) - HT * .44 * 587 / 1400 / 2;
     const stretch = tall ? [-wk.w * .75, farmL - wk.w * .5 - H * .012] : [farmR + wk.w * .5 + H * .04, bottleL - wk.w * .5 - H * .035];
     const wy = crestAt(n0, (stretch[0] + stretch[1]) / 2) + H * .012;
 
@@ -167,7 +167,7 @@
     // them and of their shadows, and stay small so the bottles are still what one sees: a little heap of cascara on
     // the left, beside the Original; cinnamon sticks and star anise on the right, beside Cozy Spice. Lying on the
     // table they are squashed a little, as its top is, and each casts its own soft shadow onto the wood.
-    const apart = tall ? .14 : .075, half = HT * .347 * 212 / 469 / 2;   // half the wider (200 ml) bottle
+    const apart = tall ? .14 : .075, half = HT * .44 * 587 / 1400 / 2;   // half the wider (500 ml) bottle
     const tv = (v) => y0 + (y1 - y0) * v;                                  // the table's depth v as a height
     const cL = (at(0, .5)[0] + W * (.5 - apart) - half) / 2, cR = (W * (.5 + apart) + half + at(1, .55)[0]) / 2;
     const contact = (x, y, rx, ry, o = .3) => `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(rx)}" ry="${f1(ry)}" fill="#2b1206" opacity="${o}"/>`;
@@ -226,7 +226,7 @@
       // her stretch (centres): on wide screens right of the Cozy Spice; on a phone she paces in the gap between the two
       // bottles (beside them she would stand half hidden);
       // either way clear of the heap on her row
-      const gap = W * .14 - HT * .448 * 146 / 605 / 2 - fm.w * .55;   // half the room between the bottles, for her centre
+      const gap = W * .14 - HT * .44 * 587 / 1400 / 2 - fm.w * .55;   // half the room between the bottles, for her centre
       const walk = tall ? [W * .5 - gap, W * .5 + gap] : [px - H * .2, px + H * .14];
       walk[1] = Math.min(walk[1], hB - H * .08 - fm.w * .7);
       // the man rests at the near end of his stretch (to) and sets off from there; the sun, for the birds

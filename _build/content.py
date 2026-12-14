@@ -257,7 +257,7 @@ import json
 NOTIFY_ENDPOINT = 'https://formsubmit.co/ajax/info@cascarup.ch'
 # The two kinds we start with (Management Summary and pitch: «Original» and «Cozy Spice», inspired by the
 # Gifferstee of our region). Each picture is a photograph of our real bottle in that size with our label on it
-# (_build/bottle/mockup.py): 200 ml is the flat flask, 500 ml the tall round bottle.
+# (_build/bottle/render.mjs + matte.py, from the opening's 3D model): the same round bottle in two sizes.
 PRODUCTS = [
  dict(id='original', name='Original', tag='Die pure Cascara',
       text='Die pure Cascara aus der Schale der Kaffeekirsche. Mit Wasser verdünnt, im Kaffee oder in Drinks.',
@@ -268,9 +268,9 @@ PRODUCTS = [
       notes=['Zimt', 'Sternanis', 'Warm'],
       sizes=[(200, 8.95), (500, 13.95)]),
 ]
-BOTTLE_NAME = {200: 'Taschenflasche', 500: 'Flasche'}
-# the bottles cut out for the table in the shop's picture (_build/bottle/mockup.py): width × height in pixels
-STAND = {200: (212, 469), 500: (146, 605)}
+BOTTLE_NAME = {200: 'kleine Flasche', 500: 'Flasche'}
+# the bottles cut out for the table in the shop's picture (_build/bottle/matte.py): width × height in pixels
+STAND = {200: (569, 1400), 500: (587, 1400)}
 FIRST = 500           # the size shown first
 # What a buyer must be able to read before ordering food online (LIV Art. 44); «folgt» until we have it.
 PRODUCT_FACTS = [
@@ -687,10 +687,10 @@ def menu(base=''):
       <div class="menu__foot">
         <div class="menu__shelf" aria-hidden="true">
           <span class="menu__floor"></span>
-          <img class="menu__b menu__b--1" src="assets/bottle/original-500.webp" alt="" width="140" height="582" decoding="async">
-          <img class="menu__b menu__b--2" src="assets/bottle/cozy-spice-500.webp" alt="" width="140" height="582" decoding="async">
-          <img class="menu__b menu__b--3" src="assets/bottle/original-200.webp" alt="" width="204" height="451" decoding="async">
-          <img class="menu__b menu__b--4" src="assets/bottle/cozy-spice-200.webp" alt="" width="204" height="451" decoding="async">
+          <img class="menu__b menu__b--1" src="assets/bottle/original-500.webp" alt="" width="268" height="640" decoding="async">
+          <img class="menu__b menu__b--2" src="assets/bottle/cozy-spice-500.webp" alt="" width="268" height="640" decoding="async">
+          <img class="menu__b menu__b--3" src="assets/bottle/original-200.webp" alt="" width="260" height="640" decoding="async">
+          <img class="menu__b menu__b--4" src="assets/bottle/cozy-spice-200.webp" alt="" width="260" height="640" decoding="async">
         </div>
         <div class="menu__reach">
           <!--LANGS-MENU-->
@@ -705,7 +705,7 @@ def menu(base=''):
 def menu_button():
     # on phones, once the opening is behind you: the way back to the chapters, a small bottle leaning out of it
     return ('  <button class="menu-btn" type="button" data-menu-open aria-haspopup="dialog" aria-controls="menu" hidden>'
-            '<img class="menu-btn__bottle" src="assets/bottle/original-500.webp" alt="" width="140" height="582" decoding="async">'
+            '<img class="menu-btn__bottle" src="assets/bottle/original-500.webp" alt="" width="268" height="640" decoding="async">'
             '<span>Menü</span><i aria-hidden="true"></i></button>')
 
 

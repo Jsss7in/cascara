@@ -2045,3 +2045,16 @@ a.rueck__pin { cursor: pointer; }
 /* the ticket to the next stand, on the pale sky: a little more of its own paper and a clearer edge */
 .shop__cta { background: rgba(255, 252, 246, .82); box-shadow: inset 0 0 0 1px rgba(84, 53, 32, .2), 0 12px 26px -18px rgba(84, 53, 32, .6); }
 .shop__cta:hover { background: #FFFCF6; }
+
+/* ---- the new bottles (December 2026): one round bottle in two sizes, wider than the old ones ---- */
+/* on the table in the shop's picture, in their true sizes to each other (176 mm and 145 mm tall) */
+.stand-bottle { height: 44%; aspect-ratio: 587 / 1400; }
+.stand-bottle--200 { height: 36.3%; aspect-ratio: 569 / 1400; }
+.stand-bottle::before { left: -24%; right: -24%; bottom: -3%; height: 8%; }
+/* on the menu's shelf: side by side, the two large ones, then the two small ones (the new bottles are too wide to stand in two rows) */
+.menu__b--1 { left: 0; height: 104px; }
+.menu__b--2 { left: 46px; height: 104px; }
+.menu__b--3 { left: 95px; bottom: 0; height: 86px; }
+.menu__b--4 { left: 132px; bottom: 0; height: 86px; }
+/* leaning out of the menu button */
+.menu-btn__bottle { left: 12px; height: 56px; }
